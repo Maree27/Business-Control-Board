@@ -1,0 +1,457 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 0,
+ "autoname": "PT-.YYYY.-.#####",
+ "creation": "2026-12-12 02:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "board",
+  "current_stage",
+  "stage_index",
+  "cb_1",
+  "status",
+  "sla_status",
+  "priority",
+  "cb_2",
+  "responsible",
+  "manager",
+  "is_blocked",
+  "is_stalled",
+  "sb_sla",
+  "stage_started_on",
+  "stage_due_on",
+  "next_follow_up_on",
+  "cb_3",
+  "sla_elapsed_percent",
+  "business_days_in_stage",
+  "days_overdue",
+  "cb_4",
+  "escalation_level",
+  "last_escalated_on",
+  "last_activity_on",
+  "warning_sent",
+  "overdue_alert_sent",
+  "sb_block",
+  "blocked_reason",
+  "blocked_since",
+  "blocked_by",
+  "sb_party",
+  "company",
+  "customer",
+  "party_name",
+  "expected_value",
+  "currency",
+  "cb_5",
+  "lead",
+  "opportunity",
+  "quotation",
+  "sales_order",
+  "project",
+  "cb_6",
+  "reference_doctype",
+  "reference_name",
+  "sb_links",
+  "linked_documents",
+  "sb_history",
+  "stage_history",
+  "sb_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "label": "Title"
+  },
+  {
+   "fieldname": "board",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Board",
+   "options": "Control Board",
+   "reqd": 1
+  },
+  {
+   "fieldname": "current_stage",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Current Stage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stage_index",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Stage Index",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Open\nOn Hold\nWon\nLost\nCancelled",
+   "read_only": 1
+  },
+  {
+   "default": "On Track",
+   "fieldname": "sla_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "SLA Status",
+   "options": "On Track\nDue Soon\nOverdue\nNo SLA\nCompleted",
+   "read_only": 1
+  },
+  {
+   "default": "Medium",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Low\nMedium\nHigh\nUrgent"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "responsible",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Responsible",
+   "options": "User"
+  },
+  {
+   "fieldname": "manager",
+   "fieldtype": "Link",
+   "label": "Manager",
+   "options": "User"
+  },
+  {
+   "fieldname": "is_blocked",
+   "fieldtype": "Check",
+   "label": "Blocked",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_stalled",
+   "fieldtype": "Check",
+   "label": "Stalled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_sla",
+   "fieldtype": "Section Break",
+   "label": "Deadline"
+  },
+  {
+   "fieldname": "stage_started_on",
+   "fieldtype": "Datetime",
+   "label": "Stage Started On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stage_due_on",
+   "fieldtype": "Datetime",
+   "label": "Stage Due On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "next_follow_up_on",
+   "fieldtype": "Date",
+   "label": "Next Follow Up On"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sla_elapsed_percent",
+   "fieldtype": "Percent",
+   "label": "SLA Used",
+   "read_only": 1
+  },
+  {
+   "fieldname": "business_days_in_stage",
+   "fieldtype": "Float",
+   "label": "Business Days In Stage",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "days_overdue",
+   "fieldtype": "Float",
+   "label": "Business Days Overdue",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "escalation_level",
+   "fieldtype": "Int",
+   "label": "Escalation Level",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_escalated_on",
+   "fieldtype": "Datetime",
+   "label": "Last Escalated On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_activity_on",
+   "fieldtype": "Datetime",
+   "label": "Last Activity On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "warning_sent",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Warning Sent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "overdue_alert_sent",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Overdue Alert Sent",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "collapsible_depends_on": "is_blocked",
+   "fieldname": "sb_block",
+   "fieldtype": "Section Break",
+   "label": "Blocker"
+  },
+  {
+   "fieldname": "blocked_reason",
+   "fieldtype": "Small Text",
+   "label": "Blocked Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "blocked_since",
+   "fieldtype": "Datetime",
+   "label": "Blocked Since",
+   "read_only": 1
+  },
+  {
+   "fieldname": "blocked_by",
+   "fieldtype": "Link",
+   "label": "Blocked By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_party",
+   "fieldtype": "Section Break",
+   "label": "Customer & Documents"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "label": "Party Name"
+  },
+  {
+   "fieldname": "expected_value",
+   "fieldtype": "Currency",
+   "label": "Expected Value",
+   "options": "currency"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "cb_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lead",
+   "fieldtype": "Link",
+   "label": "Lead",
+   "options": "Lead"
+  },
+  {
+   "fieldname": "opportunity",
+   "fieldtype": "Link",
+   "label": "Opportunity",
+   "options": "Opportunity"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Latest Quotation",
+   "options": "Quotation"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "cb_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Source Document Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Source Document",
+   "options": "reference_doctype",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_links",
+   "fieldtype": "Section Break",
+   "label": "Related Documents"
+  },
+  {
+   "fieldname": "linked_documents",
+   "fieldtype": "Table",
+   "label": "Linked Documents",
+   "options": "Process Linked Document"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_history",
+   "fieldtype": "Section Break",
+   "label": "Stage History"
+  },
+  {
+   "fieldname": "stage_history",
+   "fieldtype": "Table",
+   "label": "Stage History",
+   "options": "Process Stage Log"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text Editor",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-12 02:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Process Tracker",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Projects User",
+   "share": 1
+  }
+ ],
+ "search_fields": "party_name,current_stage,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 1
+}

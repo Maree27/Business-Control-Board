@@ -1,0 +1,81 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-12 02:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enable_alerts",
+  "enable_escalation",
+  "daily_digest",
+  "cb_1",
+  "weekend_days"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enable_alerts",
+   "fieldtype": "Check",
+   "label": "Enable Deadline Alerts"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_escalation",
+   "fieldtype": "Check",
+   "label": "Enable Manager Escalation"
+  },
+  {
+   "default": "1",
+   "fieldname": "daily_digest",
+   "fieldtype": "Check",
+   "label": "Send Daily Digest To Managers"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Saturday\nSunday",
+   "description": "Used only when no Holiday List is set. One day name per line.",
+   "fieldname": "weekend_days",
+   "fieldtype": "Small Text",
+   "label": "Fallback Weekend Days"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-12 02:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Business Control Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

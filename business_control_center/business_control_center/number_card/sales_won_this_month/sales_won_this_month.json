@@ -1,0 +1,23 @@
+{
+ "aggregate_function_based_on": "",
+ "color": "Green",
+ "creation": "2026-12-12 02:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "document_type": "Process Tracker",
+ "dynamic_filters_json": "[]",
+ "filters_json": "[[\"Process Tracker\", \"status\", \"=\", \"Won\", false], [\"Process Tracker\", \"modified\", \"Timespan\", \"this month\", false]]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Sales Won This Month",
+ "modified": "2026-12-12 02:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Sales Won This Month",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Daily",
+ "type": "Document Type"
+}

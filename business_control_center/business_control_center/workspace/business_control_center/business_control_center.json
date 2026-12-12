@@ -1,0 +1,240 @@
+{
+ "charts": [
+  {
+   "chart_name": "Open Items By Stage",
+   "label": "Open Items By Stage"
+  },
+  {
+   "chart_name": "Open Items By SLA Status",
+   "label": "Open Items By SLA Status"
+  },
+  {
+   "chart_name": "Overdue Items By Responsible",
+   "label": "Overdue Items By Responsible"
+  }
+ ],
+ "content": "[{\"id\": \"bcc001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Sales Process Control</b></span>\", \"col\": 12}}, {\"id\": \"bcc010\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Sales Items\", \"col\": 4}}, {\"id\": \"bcc011\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Sales Items Due Soon\", \"col\": 4}}, {\"id\": \"bcc012\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue Sales Items\", \"col\": 4}}, {\"id\": \"bcc013\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Blocked Sales Items\", \"col\": 4}}, {\"id\": \"bcc014\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Escalated Sales Items\", \"col\": 4}}, {\"id\": \"bcc015\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Sales Won This Month\", \"col\": 4}}, {\"id\": \"bcc020\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process Board\", \"col\": 3}}, {\"id\": \"bcc021\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Overdue Items\", \"col\": 3}}, {\"id\": \"bcc022\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process SLA Status\", \"col\": 3}}, {\"id\": \"bcc023\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stage Bottleneck Analysis\", \"col\": 3}}, {\"id\": \"bcc030\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Open Items By Stage\", \"col\": 12}}, {\"id\": \"bcc031\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Open Items By SLA Status\", \"col\": 6}}, {\"id\": \"bcc032\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Overdue Items By Responsible\", \"col\": 6}}, {\"id\": \"bcc040\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"bcc041\", \"type\": \"card\", \"data\": {\"card_name\": \"Sales Process\", \"col\": 4}}, {\"id\": \"bcc042\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"bcc043\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-12 02:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "getting-started",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Business Control Center",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Process",
+   "link_count": 7,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Process Tracker",
+   "link_count": 0,
+   "link_to": "Process Tracker",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Lead",
+   "link_count": 0,
+   "link_to": "Lead",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Opportunity",
+   "link_count": 0,
+   "link_to": "Opportunity",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Site Survey",
+   "link_count": 0,
+   "link_to": "Site Survey",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Engineering Review",
+   "link_count": 0,
+   "link_to": "Engineering Review",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quotation",
+   "link_count": 0,
+   "link_to": "Quotation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Follow Up",
+   "link_count": 0,
+   "link_to": "Sales Follow Up",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "Process Tracker",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Process SLA Status",
+   "link_count": 0,
+   "link_to": "Process SLA Status",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Process Tracker",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Stage Bottleneck Analysis",
+   "link_count": 0,
+   "link_to": "Stage Bottleneck Analysis",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Control Board",
+   "link_count": 0,
+   "link_to": "Control Board",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Business Control Settings",
+   "link_count": 0,
+   "link_to": "Business Control Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Holiday List",
+   "link_count": 0,
+   "link_to": "Holiday List",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-12 02:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Business Control Center",
+ "number_cards": [
+  {
+   "label": "Open Sales Items",
+   "number_card_name": "Open Sales Items"
+  },
+  {
+   "label": "Sales Items Due Soon",
+   "number_card_name": "Sales Items Due Soon"
+  },
+  {
+   "label": "Overdue Sales Items",
+   "number_card_name": "Overdue Sales Items"
+  },
+  {
+   "label": "Blocked Sales Items",
+   "number_card_name": "Blocked Sales Items"
+  },
+  {
+   "label": "Escalated Sales Items",
+   "number_card_name": "Escalated Sales Items"
+  },
+  {
+   "label": "Sales Won This Month",
+   "number_card_name": "Sales Won This Month"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 30.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "label": "Process Board",
+   "link_to": "process-board",
+   "type": "Page"
+  },
+  {
+   "color": "Red",
+   "doc_view": "List",
+   "format": "{} Overdue",
+   "label": "Overdue Items",
+   "link_to": "Process Tracker",
+   "stats_filter": "{\"status\": \"Open\", \"sla_status\": \"Overdue\"}",
+   "type": "DocType"
+  },
+  {
+   "label": "Process SLA Status",
+   "link_to": "Process SLA Status",
+   "type": "Report"
+  },
+  {
+   "label": "Stage Bottleneck Analysis",
+   "link_to": "Stage Bottleneck Analysis",
+   "type": "Report"
+  }
+ ],
+ "title": "Business Control Center"
+}
