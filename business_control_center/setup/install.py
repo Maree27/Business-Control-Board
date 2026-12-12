@@ -43,6 +43,7 @@ def after_install():
 	create_custom_fields(get_custom_fields(), ignore_validate=True)
 	setup_settings()
 	create_sales_board()
+	create_survey_templates()
 	frappe.db.commit()
 
 
@@ -50,6 +51,8 @@ def after_migrate():
 	create_custom_fields(get_custom_fields(), ignore_validate=True)
 	if not frappe.db.exists("Control Board", SALES_BOARD):
 		create_sales_board()
+	if not frappe.db.count("Survey Template"):
+		create_survey_templates()
 	from business_control_center.engine.automation import clear_rule_cache
 
 	clear_rule_cache()
@@ -185,6 +188,9 @@ SALES_RULES = [
 	 "target_stage": "Follow Up",
 	 "condition": 'doc.reference_doctype == "Quotation" and doc.sent_or_received == "Sent"',
 	 "description": "Emailing the Quotation to the customer starts the follow up clock."},
+	{"reference_doctype": "Communication", "event": "After Insert", "action": "Link Only",
+	 "condition": 'doc.communication_type == "Communication"',
+	 "description": "Every email or call logged on a Lead, Opportunity or Quotation counts as activity."},
 	# Follow up and negotiation
 	{"reference_doctype": "Sales Follow Up", "event": "After Insert", "action": "Move to Stage",
 	 "target_stage": "Follow Up"},
@@ -229,3 +235,78 @@ def create_sales_board(name: str = SALES_BOARD):
 	)
 	board.insert(ignore_permissions=True)
 	return board
+
+
+SURVEY_TEMPLATES = {
+	"CCTV": {
+		"questions": [
+			("Number of areas / zones to cover", 1),
+			("Indoor or outdoor cameras", 1),
+			("Ceiling / mounting height (m)", 1),
+			("Existing network and switch available", 0),
+			("Power available near camera points", 1),
+			("Recording days required", 1),
+			("Cable route (tray, conduit, ceiling)", 1),
+		],
+		"items": [
+			("Device", "IP camera (dome / bullet)", "e.g. 4MP, IR 30m, IP67"),
+			("Equipment", "NVR / recorder", "channels, storage TB"),
+			("Equipment", "PoE switch", "ports, PoE budget"),
+			("Cable", "Network cable (m)", "Cat6 UTP / outdoor FTP"),
+			("Accessory", "Junction boxes, conduit, connectors", ""),
+			("Labour", "Installation and configuration", "days / technicians"),
+		],
+	},
+	"Access Control": {
+		"questions": [
+			("Number of doors", 1),
+			("Door type (glass, wood, metal)", 1),
+			("Lock type required (magnetic, strike)", 1),
+			("Credential type (card, PIN, biometric)", 1),
+			("Fire alarm integration needed", 0),
+			("Cable route", 1),
+		],
+		"items": [
+			("Device", "Reader", "card / biometric"),
+			("Equipment", "Door controller", "doors per controller"),
+			("Device", "Electric lock", "magnetic 600lb / strike"),
+			("Accessory", "Exit button, door contact, power supply", ""),
+			("Cable", "Control cable (m)", "e.g. 8 core shielded"),
+			("Labour", "Installation and configuration", ""),
+		],
+	},
+	"Structured Cabling": {
+		"questions": [
+			("Number of data points", 1),
+			("Rack location and space", 1),
+			("Cable category required", 1),
+			("Ceiling / floor access", 1),
+			("Distance from rack to farthest point (m)", 1),
+		],
+		"items": [
+			("Cable", "Network cable (m)", "Cat6 / Cat6A"),
+			("Accessory", "Faceplates and keystone jacks", ""),
+			("Equipment", "Patch panel and rack", "U size"),
+			("Accessory", "Cable tray / conduit (m)", ""),
+			("Labour", "Installation, termination and testing", ""),
+		],
+	},
+}
+
+
+def create_survey_templates():
+	for name, data in SURVEY_TEMPLATES.items():
+		if frappe.db.exists("Survey Template", name):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Survey Template",
+				"template_name": name,
+				"solution_type": name,
+				"enabled": 1,
+				"questions": [{"question": q, "is_mandatory": m} for q, m in data["questions"]],
+				"items": [
+					{"category": c, "description": d, "specification": spec, "qty": 1} for c, d, spec in data["items"]
+				],
+			}
+		).insert(ignore_permissions=True)

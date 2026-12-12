@@ -30,6 +30,8 @@ CARD_FIELDS = [
 	"days_overdue",
 	"escalation_level",
 	"next_follow_up_on",
+	"last_follow_up_on",
+	"follow_up_missed",
 	"customer",
 	"party_name",
 	"lead",
@@ -66,13 +68,18 @@ def get_board_data(board: str, filters: str | dict | None = None):
 			query_filters[key] = filters[key]
 	if filters.get("only_mine"):
 		query_filters["responsible"] = frappe.session.user
-	if filters.get("attention"):
-		query_filters["sla_status"] = ("in", ("Overdue", "Due Soon"))
-
 	or_filters = None
+	if filters.get("attention"):
+		or_filters = {
+			"sla_status": ("in", ("Overdue", "Due Soon")),
+			"follow_up_missed": 1,
+			"is_blocked": 1,
+		}
 	if filters.get("search"):
 		like = f"%{filters['search']}%"
-		or_filters = {
+		if or_filters:
+			query_filters["title"] = ("like", like)
+		or_filters = or_filters or {
 			"title": ("like", like),
 			"party_name": ("like", like),
 			"name": ("like", like),
@@ -131,6 +138,7 @@ def get_board_data(board: str, filters: str | dict | None = None):
 		"overdue": len([c for c in open_cards if c.sla_status == "Overdue"]),
 		"blocked": len([c for c in open_cards if c.is_blocked]),
 		"stalled": len([c for c in open_cards if c.is_stalled]),
+		"missed_follow_ups": len([c for c in open_cards if c.follow_up_missed]),
 		"pipeline_value": sum(flt(c.expected_value) for c in open_cards),
 		"won_30_days": frappe.db.count(
 			"Process Tracker",

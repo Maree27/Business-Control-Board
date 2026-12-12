@@ -6,7 +6,11 @@
 from datetime import timedelta
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+
+try:  # Frappe v16
+	from frappe.tests import IntegrationTestCase as FrappeTestCase
+except ImportError:  # Frappe v15
+	from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate, now_datetime
 
 from business_control_center.engine import scheduler
@@ -175,7 +179,12 @@ class TestSalesProcessFlow(FrappeTestCase):
 		self.assertEqual(str(tracker.stage_due_on)[:10], next_date)
 
 		frappe.get_doc(
-			{"doctype": "Sales Follow Up", "process_tracker": tracker.name, "outcome": "Negotiation"}
+			{
+				"doctype": "Sales Follow Up",
+				"process_tracker": tracker.name,
+				"outcome": "Negotiation",
+				"next_follow_up_on": add_days(nowdate(), 3),
+			}
 		).insert(ignore_permissions=True)
 		tracker.reload()
 		self.assertEqual(tracker.current_stage, "Negotiation")
@@ -294,3 +303,95 @@ class TestSalesProcessFlow(FrappeTestCase):
 		api.set_blocked(tracker.name, 0)
 		tracker.reload()
 		self.assertFalse(tracker.is_blocked)
+
+	def test_survey_to_bill_of_materials_to_quotation(self):
+		from business_control_center.business_control_center.doctype.engineering_review.engineering_review import (
+			make_quotation,
+		)
+		from business_control_center.business_control_center.doctype.site_survey.site_survey import (
+			make_engineering_review,
+		)
+		from business_control_center.setup.install import create_survey_templates
+
+		create_survey_templates()
+		price_list = frappe.db.get_value("Price List", {"selling": 1, "enabled": 1}, "name")
+		if not frappe.db.exists("Item Price", {"item_code": ITEM, "price_list": price_list}):
+			frappe.get_doc(
+				{"doctype": "Item Price", "item_code": ITEM, "price_list": price_list, "price_list_rate": 250}
+			).insert(ignore_permissions=True)
+
+		lead, opp = self.make_opportunity()
+		survey = frappe.get_doc(
+			{"doctype": "Site Survey", "opportunity": opp.name, "survey_template": "CCTV"}
+		).insert(ignore_permissions=True)
+		self.assertTrue(survey.questions and survey.items, "template should fill checklist and items")
+
+		survey.status = "Completed"
+		self.assertRaises(frappe.ValidationError, survey.save)  # mandatory checklist answers missing
+		survey.reload()
+		survey.status = "Completed"
+		for q in survey.questions:
+			q.answer = "ok"
+		survey.items[0].item_code = ITEM
+		survey.items[0].qty = 8
+		survey.save(ignore_permissions=True)
+
+		review = make_engineering_review(survey.name)
+		review.price_list = price_list
+		review.insert(ignore_permissions=True)
+		self.assertEqual(len(review.items), len(survey.items))
+		self.assertEqual(review.items[0].rate, 250)
+		self.assertEqual(review.total_amount, 2000)
+
+		quotation = make_quotation(review.name)
+		quotation.insert(ignore_permissions=True)
+		self.assertEqual(len(quotation.items), 1)
+		self.assertEqual(quotation.items[0].qty, 8)
+		self.assertEqual(quotation.net_total, 2000)
+		tracker = tracker_of("Opportunity", opp.name)
+		self.assertEqual(tracker.current_stage, "Proposal Preparation")
+
+	def test_follow_up_accountability(self):
+		lead, opp = self.make_opportunity()
+		tracker = tracker_of("Opportunity", opp.name)
+		follow_up = frappe.get_doc({"doctype": "Sales Follow Up", "process_tracker": tracker.name, "outcome": "Interested"})
+		self.assertRaises(frappe.ValidationError, follow_up.insert)  # next follow up date is required
+
+		frappe.get_doc(
+			{
+				"doctype": "Sales Follow Up",
+				"process_tracker": tracker.name,
+				"outcome": "Interested",
+				"follow_up_date": add_days(nowdate(), -5),
+				"next_follow_up_on": add_days(nowdate(), -2),
+			}
+		).insert(ignore_permissions=True)
+		tracker.reload()
+		self.assertEqual(tracker.follow_up_count, 1)
+		self.assertEqual(tracker.current_stage, "Follow Up")
+
+		scheduler.process_tracker(tracker.name)
+		tracker.reload()
+		self.assertEqual(tracker.follow_up_missed, 1)
+		self.assertTrue(
+			frappe.db.exists("Notification Log", {"document_name": tracker.name, "subject": ("like", "Missed follow up%")})
+		)
+
+		from business_control_center.business_control_center.report.sales_team_scorecard import sales_team_scorecard
+
+		columns, data, *_ = sales_team_scorecard.execute({"board": SALES_BOARD})
+		row = next(r for r in data if r.user == "bcc.sales@example.com")
+		self.assertGreaterEqual(row.missed_follow_ups, 1)
+		self.assertLess(row.score, 100)
+
+		frappe.get_doc(
+			{
+				"doctype": "Sales Follow Up",
+				"process_tracker": tracker.name,
+				"outcome": "Interested",
+				"next_follow_up_on": add_days(nowdate(), 3),
+			}
+		).insert(ignore_permissions=True)
+		tracker.reload()
+		self.assertEqual(tracker.follow_up_missed, 0)
+		self.assertEqual(tracker.follow_up_count, 2)

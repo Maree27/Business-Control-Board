@@ -1,20 +1,36 @@
 {
  "actions": [],
  "allow_rename": 0,
- "creation": "2026-12-12 02:00:00.000000",
+ "creation": "2026-12-12 03:00:00.000000",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "category",
   "item_code",
   "description",
   "qty",
   "uom",
-  "requires_supplier_quote"
+  "rate",
+  "amount",
+  "requires_supplier_quote",
+  "cb_1",
+  "specification",
+  "location",
+  "currency"
  ],
  "fields": [
   {
-   "columns": 3,
+   "columns": 1,
+   "default": "Device",
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Category",
+   "options": "Device\nEquipment\nCable\nAccessory\nLabour\nOther"
+  },
+  {
+   "columns": 2,
    "fieldname": "item_code",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -22,7 +38,7 @@
    "options": "Item"
   },
   {
-   "columns": 3,
+   "columns": 2,
    "fieldname": "description",
    "fieldtype": "Small Text",
    "in_list_view": 1,
@@ -45,17 +61,55 @@
    "options": "UOM"
   },
   {
-   "columns": 2,
+   "columns": 1,
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate",
+   "options": "currency"
+  },
+  {
+   "columns": 1,
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
    "fieldname": "requires_supplier_quote",
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Needs Supplier Quote"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "specification",
+   "fieldtype": "Data",
+   "label": "Specification"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Data",
+   "label": "Area / Location"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency"
   }
  ],
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-12 02:00:00.000000",
+ "modified": "2026-12-12 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Business Control Center",
  "name": "Engineering Review Item",

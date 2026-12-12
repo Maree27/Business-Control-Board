@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, format_datetime, now_datetime
+from frappe.utils import cint, flt, format_date, format_datetime, getdate, now_datetime
 
 from business_control_center.engine import notifications, sla
 
@@ -42,6 +42,7 @@ def process_tracker(name, settings=None, now=None):
 	values = sla.evaluate(tracker, board, now)
 	updates = {k: values[k] for k in SLA_FIELDS if k in values}
 
+	updates.update(_check_follow_up(tracker))
 	if tracker.status == "Open" and cint(settings.enable_alerts):
 		updates.update(_alerts(tracker, board, settings, now, was_stalled))
 
@@ -49,8 +50,29 @@ def process_tracker(name, settings=None, now=None):
 	return updates
 
 
+def _check_follow_up(tracker) -> dict:
+	"""A follow up is missed when its planned date passed and nothing was logged since."""
+	planned = getdate(tracker.next_follow_up_on) if tracker.next_follow_up_on else None
+	last = getdate(tracker.last_follow_up_on) if tracker.last_follow_up_on else None
+	missed = 1 if (tracker.status == "Open" and planned and planned < getdate() and (not last or last < planned)) else 0
+	tracker.follow_up_missed = missed
+	return {"follow_up_missed": missed}
+
+
 def _alerts(tracker, board, settings, now, was_stalled) -> dict:
 	updates = {}
+	if cint(tracker.follow_up_missed) and not cint(tracker.missed_follow_up_alert_sent):
+		notifications.notify(
+			board,
+			[tracker.responsible, tracker.manager],
+			_("Missed follow up: {0}").format(tracker.title),
+			_("The follow up planned for {0} on {1} was not logged. Contact the customer and log a Sales Follow Up.").format(
+				format_date(tracker.next_follow_up_on), tracker.title
+			),
+			tracker,
+		)
+		updates["missed_follow_up_alert_sent"] = 1
+
 	stage = board.get_stage(tracker.current_stage)
 	due = format_datetime(tracker.stage_due_on) if tracker.stage_due_on else ""
 	responsible = tracker.responsible
@@ -116,9 +138,14 @@ def send_daily_digest():
 	rows = frappe.get_all(
 		"Process Tracker",
 		filters={"status": "Open"},
-		or_filters={"sla_status": ("in", ("Overdue", "Due Soon")), "is_blocked": 1, "is_stalled": 1},
+		or_filters={
+			"sla_status": ("in", ("Overdue", "Due Soon")),
+			"is_blocked": 1,
+			"is_stalled": 1,
+			"follow_up_missed": 1,
+		},
 		fields=["name", "title", "board", "current_stage", "responsible", "manager", "sla_status", "stage_due_on",
-				"days_overdue", "is_blocked", "is_stalled"],
+				"days_overdue", "is_blocked", "is_stalled", "follow_up_missed"],
 		order_by="days_overdue desc",
 	)
 	by_manager = {}

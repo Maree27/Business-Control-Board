@@ -3,7 +3,7 @@
  "allow_import": 1,
  "allow_rename": 0,
  "autoname": "PT-.YYYY.-.#####",
- "creation": "2026-12-12 02:00:00.000000",
+ "creation": "2026-12-12 03:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -24,6 +24,10 @@
   "stage_started_on",
   "stage_due_on",
   "next_follow_up_on",
+  "last_follow_up_on",
+  "follow_up_count",
+  "follow_up_missed",
+  "missed_follow_up_alert_sent",
   "cb_3",
   "sla_elapsed_percent",
   "business_days_in_stage",
@@ -172,6 +176,32 @@
    "fieldname": "next_follow_up_on",
    "fieldtype": "Date",
    "label": "Next Follow Up On"
+  },
+  {
+   "fieldname": "last_follow_up_on",
+   "fieldtype": "Date",
+   "label": "Last Follow Up On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "follow_up_count",
+   "fieldtype": "Int",
+   "label": "Follow Ups Logged",
+   "read_only": 1
+  },
+  {
+   "fieldname": "follow_up_missed",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Follow Up Missed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "missed_follow_up_alert_sent",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Missed Follow Up Alert Sent",
+   "read_only": 1
   },
   {
    "fieldname": "cb_3",
@@ -386,7 +416,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 02:00:00.000000",
+ "modified": "2026-12-12 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Business Control Center",
  "name": "Process Tracker",

@@ -13,8 +13,8 @@
    "label": "Overdue Items By Responsible"
   }
  ],
- "content": "[{\"id\": \"bcc001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Sales Process Control</b></span>\", \"col\": 12}}, {\"id\": \"bcc010\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Sales Items\", \"col\": 4}}, {\"id\": \"bcc011\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Sales Items Due Soon\", \"col\": 4}}, {\"id\": \"bcc012\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue Sales Items\", \"col\": 4}}, {\"id\": \"bcc013\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Blocked Sales Items\", \"col\": 4}}, {\"id\": \"bcc014\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Escalated Sales Items\", \"col\": 4}}, {\"id\": \"bcc015\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Sales Won This Month\", \"col\": 4}}, {\"id\": \"bcc020\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process Board\", \"col\": 3}}, {\"id\": \"bcc021\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Overdue Items\", \"col\": 3}}, {\"id\": \"bcc022\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process SLA Status\", \"col\": 3}}, {\"id\": \"bcc023\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stage Bottleneck Analysis\", \"col\": 3}}, {\"id\": \"bcc030\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Open Items By Stage\", \"col\": 12}}, {\"id\": \"bcc031\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Open Items By SLA Status\", \"col\": 6}}, {\"id\": \"bcc032\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Overdue Items By Responsible\", \"col\": 6}}, {\"id\": \"bcc040\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"bcc041\", \"type\": \"card\", \"data\": {\"card_name\": \"Sales Process\", \"col\": 4}}, {\"id\": \"bcc042\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"bcc043\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
- "creation": "2026-12-12 02:00:00.000000",
+ "content": "[{\"id\": \"bcc001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Sales Process Control</b></span>\", \"col\": 12}}, {\"id\": \"bcc010\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Sales Items\", \"col\": 4}}, {\"id\": \"bcc011\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Sales Items Due Soon\", \"col\": 4}}, {\"id\": \"bcc012\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Overdue Sales Items\", \"col\": 4}}, {\"id\": \"bcc013\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Blocked Sales Items\", \"col\": 4}}, {\"id\": \"bcc014\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Missed Follow Ups\", \"col\": 4}}, {\"id\": \"bcc015\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Escalated Sales Items\", \"col\": 4}}, {\"id\": \"bcc016\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Sales Won This Month\", \"col\": 4}}, {\"id\": \"bcc020\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process Board\", \"col\": 3}}, {\"id\": \"bcc021\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Overdue Items\", \"col\": 3}}, {\"id\": \"bcc022\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Process SLA Status\", \"col\": 3}}, {\"id\": \"bcc023\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stage Bottleneck Analysis\", \"col\": 3}}, {\"id\": \"bcc024\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Team Scorecard\", \"col\": 3}}, {\"id\": \"bcc025\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Site Survey\", \"col\": 3}}, {\"id\": \"bcc030\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Open Items By Stage\", \"col\": 12}}, {\"id\": \"bcc031\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Open Items By SLA Status\", \"col\": 6}}, {\"id\": \"bcc032\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Overdue Items By Responsible\", \"col\": 6}}, {\"id\": \"bcc040\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"bcc041\", \"type\": \"card\", \"data\": {\"card_name\": \"Sales Process\", \"col\": 4}}, {\"id\": \"bcc042\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"bcc043\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-12 03:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -107,9 +107,20 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reports",
-   "link_count": 2,
+   "link_count": 3,
    "onboard": 0,
    "type": "Card Break"
+  },
+  {
+   "dependencies": "Process Tracker",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Sales Team Scorecard",
+   "link_count": 0,
+   "link_to": "Sales Team Scorecard",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
   },
   {
    "dependencies": "Process Tracker",
@@ -137,9 +148,19 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Setup",
-   "link_count": 3,
+   "link_count": 4,
    "onboard": 0,
    "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Survey Template",
+   "link_count": 0,
+   "link_to": "Survey Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   },
   {
    "hidden": 0,
@@ -172,7 +193,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-12 02:00:00.000000",
+ "modified": "2026-12-12 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Business Control Center",
  "name": "Business Control Center",
@@ -192,6 +213,10 @@
   {
    "label": "Blocked Sales Items",
    "number_card_name": "Blocked Sales Items"
+  },
+  {
+   "label": "Missed Follow Ups",
+   "number_card_name": "Missed Follow Ups"
   },
   {
    "label": "Escalated Sales Items",
@@ -234,6 +259,20 @@
    "label": "Stage Bottleneck Analysis",
    "link_to": "Stage Bottleneck Analysis",
    "type": "Report"
+  },
+  {
+   "color": "Orange",
+   "label": "Sales Team Scorecard",
+   "link_to": "Sales Team Scorecard",
+   "type": "Report"
+  },
+  {
+   "color": "Green",
+   "format": "{} Open",
+   "label": "Site Survey",
+   "link_to": "Site Survey",
+   "stats_filter": "{\"status\": [\"in\", [\"Scheduled\", \"In Progress\"]]}",
+   "type": "DocType"
   }
  ],
  "title": "Business Control Center"

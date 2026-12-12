@@ -1,6 +1,6 @@
 # Business Control Center
 
-A custom Frappe app for ERPNext (v15, v16-ready) that turns existing ERPNext
+A custom Frappe app for ERPNext **v16** (also runs on v15) that turns existing ERPNext
 records into a visual, rule-driven **Business Process Control Center**.
 
 The first board shipped is the **Sales Process** board:
@@ -26,10 +26,13 @@ boards are added later by configuration plus small resolvers, not a rewrite.
 | Alerts when due soon and overdue, escalation to manager, then to top escalation user | scheduler, every 15 min |
 | Blocked items (with reason) and stalled items (no activity) | board, reports, alerts |
 | Bottleneck detection per stage (WIP limit, late share, avg time vs SLA) | board column badge, *Stage Bottleneck Analysis* report |
-| Daily digest email to managers | scheduler, 07:00 |
+| Daily digest email to managers (overdue, blocked, missed follow ups) | scheduler, 07:00 |
 | Stage badge and "Open on board" on Lead, Opportunity, Quotation, RFQ, Supplier Quotation, Sales Order | ERPNext forms |
 | Workspace with number cards and charts | **Business Control Center** workspace |
-| New lightweight doctypes for the steps ERPNext has no record for: **Site Survey**, **Engineering Review**, **Sales Follow Up** | app |
+| Technician **Site Survey** with **Survey Templates** (checklist + devices, equipment, cable) | mobile browser |
+| **Engineering Review** as the bill of materials: priced from the Price List, one click to Quotation or supplier RFQ | app |
+| **Sales Follow Up** with a mandatory next date, missed follow up detection and alerts | app, scheduler |
+| **Sales Team Scorecard**: per salesperson follow ups, emails, missed follow ups, on-time %, won / lost, discipline score | report |
 
 No ERPNext or Frappe core file is modified. The app only adds doctypes, one
 custom field (`process_tracker`, read only) on six ERPNext doctypes, document
@@ -78,9 +81,11 @@ item's history.
 
 ```bash
 bench --site your-site set-config allow_tests true
-bench --site your-site run-tests --module business_control_center.business_control_center.doctype.process_tracker.test_process_tracker
+bench --site your-site run-tests --module business_control_center.tests.test_sales_flow
 python -m pytest business_control_center/tests/test_business_days.py   # pure unit tests, no site needed
 ```
+
+Tested on Frappe 16.65 / ERPNext 16.63 (Python 3.14) and Frappe 15.130 / ERPNext 15.129.
 
 See [`docs/solution-overview.md`](docs/solution-overview.md) for the
 native-vs-custom evaluation and the architecture.

@@ -11,6 +11,7 @@
 		<td>{{ row.responsible or "" }}</td>
 		<td>
 			{% if row.is_blocked %}<b style="color:#e03636">{{ _("Blocked") }}</b>
+			{% elif row.follow_up_missed %}<b style="color:#e03636">{{ _("Follow up missed") }}</b>
 			{% elif row.sla_status == "Overdue" %}<b style="color:#e03636">{{ _("Overdue") }} ({{ "%.1f"|format(row.days_overdue or 0) }}d)</b>
 			{% elif row.sla_status == "Due Soon" %}<b style="color:#c98a00">{{ _("Due soon") }}</b>
 			{% else %}{{ _("No activity") }}{% endif %}

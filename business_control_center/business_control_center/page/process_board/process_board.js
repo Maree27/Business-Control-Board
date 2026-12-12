@@ -114,6 +114,9 @@ class BCCProcessBoard {
 		this.page.add_menu_item(__("SLA Status Report"), () =>
 			frappe.set_route("query-report", "Process SLA Status", { board: this.board })
 		);
+		this.page.add_menu_item(__("Sales Team Scorecard"), () =>
+			frappe.set_route("query-report", "Sales Team Scorecard", { board: this.board })
+		);
 		this.page.add_menu_item(__("Bottleneck Analysis"), () =>
 			frappe.set_route("query-report", "Stage Bottleneck Analysis", { board: this.board })
 		);
@@ -193,6 +196,7 @@ class BCCProcessBoard {
 			${chip("due_soon", __("Due soon"), s.due_soon, "warning", "attention")}
 			${chip("overdue", __("Overdue"), s.overdue, "danger", "attention")}
 			${chip("blocked", __("Blocked"), s.blocked, "danger")}
+			${chip("missed", __("Missed follow ups"), s.missed_follow_ups, "danger", "attention")}
 			${chip("stalled", __("No activity"), s.stalled, "muted")}
 			${chip("value", __("Pipeline value"), fmt_value, "default")}
 			${chip("won", __("Won (30 days)"), s.won_30_days, "success")}
@@ -243,6 +247,7 @@ class BCCProcessBoard {
 		const badges = [];
 		if (card.status !== "Open") badges.push(`<span class="indicator-pill ${card.status === "Won" ? "green" : "gray"}">${__(card.status)}</span>`);
 		if (card.is_blocked) badges.push(`<span class="indicator-pill red" title="${frappe.utils.escape_html(card.blocked_reason || "")}">${__("Blocked")}</span>`);
+		if (card.follow_up_missed) badges.push(`<span class="indicator-pill red">${__("Follow up missed")}</span>`);
 		if (card.is_stalled) badges.push(`<span class="indicator-pill gray">${__("No activity")}</span>`);
 		if (cint(card.escalation_level) >= 2) badges.push(`<span class="indicator-pill red">${__("Escalated")}</span>`);
 		if (["High", "Urgent"].includes(card.priority)) badges.push(`<span class="indicator-pill orange">${__(card.priority)}</span>`);
@@ -303,6 +308,11 @@ class BCCProcessBoard {
 		if (card.status !== "Open") return;
 		if (col.quick_create_doctype) {
 			add(__("Create {0}", [__(col.quick_create_doctype)]), () => this.quick_create(card, col.quick_create_doctype));
+		}
+		if (["Follow Up", "Negotiation", "Proposal Submission"].includes(col.stage)) {
+			add(__("Log follow up"), () => frappe.new_doc("Sales Follow Up", {
+				process_tracker: card.name, quotation: card.quotation, opportunity: card.opportunity, party_name: card.party_name,
+			}));
 		}
 		if (col.stage === "Proposal Submission") {
 			add(__("Mark proposal as sent"), () => this.move(card, "Follow Up", __("Proposal sent outside ERPNext")));

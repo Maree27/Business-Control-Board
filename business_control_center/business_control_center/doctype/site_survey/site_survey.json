@@ -2,13 +2,14 @@
  "actions": [],
  "allow_rename": 0,
  "autoname": "SS-.YYYY.-.#####",
- "creation": "2026-12-12 02:00:00.000000",
+ "creation": "2026-12-12 03:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "title",
   "opportunity",
   "party_name",
+  "survey_template",
   "process_tracker",
   "cb_1",
   "status",
@@ -17,9 +18,14 @@
   "sb_site",
   "site_address",
   "address_display",
+  "site_location",
   "cb_2",
   "site_contact",
   "contact_phone",
+  "sb_checklist",
+  "questions",
+  "sb_items",
+  "items",
   "sb_findings",
   "customer_requirements",
   "findings",
@@ -48,10 +54,18 @@
    "label": "Customer / Lead"
   },
   {
+   "description": "Fills in the checklist and typical items for this kind of solution.",
+   "fieldname": "survey_template",
+   "fieldtype": "Link",
+   "label": "Survey Template",
+   "options": "Survey Template"
+  },
+  {
    "fieldname": "process_tracker",
    "fieldtype": "Link",
    "label": "Process Tracker",
-   "options": "Process Tracker"
+   "options": "Process Tracker",
+   "read_only": 1
   },
   {
    "fieldname": "cb_1",
@@ -77,10 +91,11 @@
    "fieldname": "surveyor",
    "fieldtype": "Link",
    "in_standard_filter": 1,
-   "label": "Surveyor",
+   "label": "Technician",
    "options": "User"
   },
   {
+   "collapsible": 1,
    "fieldname": "sb_site",
    "fieldtype": "Section Break",
    "label": "Site"
@@ -98,6 +113,11 @@
    "read_only": 1
   },
   {
+   "fieldname": "site_location",
+   "fieldtype": "Geolocation",
+   "label": "Site Location"
+  },
+  {
    "fieldname": "cb_2",
    "fieldtype": "Column Break"
   },
@@ -112,6 +132,29 @@
    "fieldtype": "Data",
    "label": "Contact Phone",
    "options": "Phone"
+  },
+  {
+   "fieldname": "sb_checklist",
+   "fieldtype": "Section Break",
+   "label": "Checklist"
+  },
+  {
+   "fieldname": "questions",
+   "fieldtype": "Table",
+   "label": "Checklist",
+   "options": "Survey Question"
+  },
+  {
+   "description": "Record what the site needs. These lines become the bill of materials in the Engineering Review.",
+   "fieldname": "sb_items",
+   "fieldtype": "Section Break",
+   "label": "Devices, Equipment And Cable"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Site Survey Item"
   },
   {
    "fieldname": "sb_findings",
@@ -142,7 +185,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 02:00:00.000000",
+ "modified": "2026-12-12 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Business Control Center",
  "name": "Site Survey",

@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 0,
  "autoname": "ENG-.YYYY.-.#####",
- "creation": "2026-12-12 02:00:00.000000",
+ "creation": "2026-12-12 03:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -16,10 +16,13 @@
   "engineer",
   "target_date",
   "bom",
+  "price_list",
+  "currency",
   "sb_solution",
   "solution_summary",
   "sb_items",
   "items",
+  "total_amount",
   "requires_supplier_quotation",
   "completed_on"
  ],
@@ -89,6 +92,20 @@
    "options": "BOM"
   },
   {
+   "description": "Empty rates are filled from this price list.",
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "label": "Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
    "fieldname": "sb_solution",
    "fieldtype": "Section Break",
    "label": "Technical Solution"
@@ -110,6 +127,13 @@
    "options": "Engineering Review Item"
   },
   {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Estimated Total",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
    "fieldname": "requires_supplier_quotation",
    "fieldtype": "Check",
    "label": "Requires Supplier Quotation",
@@ -124,7 +148,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 02:00:00.000000",
+ "modified": "2026-12-12 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Business Control Center",
  "name": "Engineering Review",

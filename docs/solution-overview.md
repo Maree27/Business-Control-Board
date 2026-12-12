@@ -5,7 +5,9 @@ Evaluation and solution architecture
 ## 1. Summary
 
 Yes, the Control Center can be built entirely as a **separate Frappe app**
-(`business_control_center`) that sits next to ERPNext. ERPNext and Frappe
+(`business_control_center`) that sits next to ERPNext. It targets
+**ERPNext / Frappe v16** (tested on Frappe 16.65 and ERPNext 16.63, Python
+3.14) and also runs on v15. ERPNext and Frappe
 core code are not touched, so standard ERPNext updates keep working.
 
 Phase 1 delivers the **Sales Process board** end to end. The engine behind it
@@ -38,7 +40,10 @@ That layer is the custom part.
 | **Control Board** | Configures a board: stages, SLA (business days), warning %, responsible role/user, WIP limit, escalation user, holiday list | Holiday List, Role, User |
 | **Stage Automation Rule** (table in Control Board) | "When *doctype* is *created / updated / submitted / cancelled / changed* and *condition*, then *move to stage / create / won / lost / block*" | Frappe document events, safe expression evaluation |
 | **Process Tracker** | One row per sales opportunity: current stage, deadline, SLA status, responsible, manager, blocked/stalled, stage history, links to every related document | Links to Lead, Opportunity, Quotation, Sales Order, Project |
-| **Site Survey**, **Engineering Review**, **Sales Follow Up** | Light records for the three steps ERPNext has no document for | Address, Contact, Item, BOM, UOM, Request for Quotation mapping |
+| **Site Survey** + **Survey Template** | Technician form: checklist per solution type, devices, equipment and cable with quantities, locations, specifications and photos | Address, Contact, Item, UOM, Geolocation |
+| **Engineering Review** | The bill of materials: survey lines priced from a Price List, total, one click to a Quotation or a supplier RFQ | Item Price, Price List, Quotation, Request for Quotation |
+| **Sales Follow Up** | Each customer contact with outcome and a mandatory next date | Contact, Quotation, Opportunity |
+| **Sales Team Scorecard** | Per salesperson: missed follow ups, items without a next step, follow ups and emails logged, quotations made, stages on time, won / lost, discipline score | Communication, Quotation, stage history |
 | **Process Board** page | Kanban: one column per stage, green/yellow/red cards, drag and drop, filters, KPIs, bottleneck flags, one-click "create next document" | Frappe desk page, realtime updates |
 | Scheduler jobs | Every 15 min: SLA refresh, due-soon and overdue alerts, two-level escalation, stalled detection. Daily 07:00: manager digest | Notification Log (bell), Email Queue, ToDo |
 | Reports and workspace | *Process SLA Status*, *Stage Bottleneck Analysis*, 6 number cards, 4 charts, workspace | Script Report, Number Card, Dashboard Chart, Workspace |
@@ -134,15 +139,66 @@ days". Proposal Preparation has SLA = 3. The card is green, turns yellow after
 the 3 business days pass (weekends and holidays from the Holiday List are not
 counted), and escalates if it stays red.
 
-## 7. Implementation plan
+## 7. The client's problems and how they are solved
 
-| Phase | Scope | Status |
+### 7.1 "Site surveys and engineering are done manually"
+
+Today the survey, the device and cable selection and the bill of materials
+happen outside the system, so the quotation is retyped and nobody can see
+where it stands.
+
+| Step | Before | With the app |
 | --- | --- | --- |
-| 1. Sales Process | Engine, Sales board, Site Survey / Engineering Review / Follow Up, Kanban, alerts, escalation, reports, workspace | **Done in this app** |
-| 1b. Go-live | Install on staging, set Holiday List, managers, SLA values, roles. Two weeks of user feedback, then tune rules | Next |
-| 2. Project & Installation | New board on Project / Task / Material Request / Purchase Order / Purchase Receipt / Delivery Note / Timesheet. Resolver for Project-linked documents, dependency-aware blocking (e.g. "materials not received") | Planned |
-| 3. Internal Projects | Board on Project / Task / Training Event / Employee Skill Map / custom "Initiative". Mostly configuration | Planned |
-| 4. Cross-board management view | One management dashboard across boards, trend reports, weekly digest | Planned |
+| Survey | Paper or notes | **Site Survey** on a phone or tablet. The technician picks a **Survey Template** (CCTV, Access Control, Structured Cabling, or your own) which fills a checklist and the typical devices, equipment and cable. Mandatory checks must be answered before the survey can be completed. Photos per line, site location, contact. |
+| Device / equipment selection | Engineer's spreadsheet | **Engineering Review** is created from the survey with one click, already holding every line the technician recorded (category, item, specification e.g. "Cat6 UTP", location, quantity / cable length). The engineer adjusts the selection. |
+| Bill of materials and pricing | Retyped | Rates come from the ERPNext **Price List**, amounts and total are calculated. Lines that need a supplier price are ticked, and one click creates the supplier **Request for Quotation**. |
+| Quotation | Retyped | One click on the Engineering Review creates the customer **Quotation** with the same items, quantities and rates. |
+| Visibility | None | Each step moves the card on the board automatically (Site Survey → Engineering → Supplier Quotation → Proposal Preparation) with its own deadline. |
+
+The Survey Templates are where the company's know-how lives: the questions a
+good technician asks and the materials a typical job needs. New technicians
+follow the same standard.
+
+Mobile: the survey works in the phone browser today (no app to install). A
+simplified technician screen or the Frappe mobile app can be added later if
+field use shows the need.
+
+### 7.2 "Lack of follow up" and "how can we evidence the salesperson is doing it"
+
+| Control | How it works |
+| --- | --- |
+| No quotation without a next step | Every **Sales Follow Up** must have a *next follow up date* unless the outcome is Lost or Verbal Approval. The Follow Up stage deadline is that date. |
+| Missed follow up detection | If the planned date passes with nothing logged, the item is flagged **Follow up missed**, shown in red on the board, and the salesperson and their manager are alerted once. |
+| Activity evidence | Follow ups, emails sent from ERPNext on Leads / Opportunities / Quotations, quotations created and stage moves are all recorded with who and when. Items with no activity for N business days are flagged as **No activity**. |
+| Proposal deadlines | Each stage has an SLA in business days, e.g. 3 days to prepare a quotation. Late items turn red and escalate to the manager, then to the top escalation user. |
+| **Sales Team Scorecard** report | One row per salesperson for any period: open items, overdue, missed follow ups, items without a next follow up, follow ups logged, emails sent, quotations made, % of stages finished on time, won / lost and value, and a **discipline score** (40% stages on time, 35% follow ups kept, 25% activity per open item). Sorted worst first. |
+| Daily digest | Every manager gets one email each morning with overdue, due soon, blocked, stalled and missed follow up items. |
+
+This gives management facts instead of impressions: who is keeping
+commitments and who is not, without asking anyone to fill in extra reports.
+
+### 7.3 "We don't have a lot of budget"
+
+- No ERPNext customisation to maintain: one app, standard extension points,
+  survives ERPNext upgrades.
+- Uses what is already in ERPNext (Lead, Opportunity, Quotation, Price List,
+  Holiday List, Employee hierarchy, email) instead of rebuilding it.
+- Rules, SLAs, templates and responsibilities are configuration, so changes
+  after go-live do not need a developer.
+- Phased, so each phase pays for itself before the next starts.
+
+## 8. Phased plan (sales cycle first)
+
+| Phase | Scope | Outcome |
+| --- | --- | --- |
+| **1. Sales cycle control** (this app) | Lead → Opportunity → Quotation → Sales Order board, SLAs, follow up rules, missed follow up alerts, scorecard, daily digest | Management sees every opportunity, every late quotation and every missed follow up |
+| **1b. Survey to quotation** (included, switch on when ready) | Survey Templates, technician survey, Engineering Review as bill of materials, one-click RFQ and Quotation | No retyping between survey and quotation; quotation time measured |
+| **Go-live support** | Install on staging, load Holiday List, managers, SLA values, roles and 2 to 3 Survey Templates with real items; train sales and technicians; two weeks of tuning | Team using it daily |
+| 2. Project & Installation | Board on Project, Task, Material Request, Purchase Order, Purchase Receipt, Delivery Note, Timesheet, with "materials not received" blocking | Delays visible before they hit the customer |
+| 3. Internal Projects | Certifications, training, internal initiatives on Project / Task | Internal commitments tracked like customer ones |
+
+Phase 1 and 1b are delivered in this app. Phases 2 and 3 reuse the same
+engine, so they are mostly configuration plus one resolver per board.
 
 **Settings to confirm with the client before go-live**
 
@@ -151,3 +207,4 @@ counted), and escalates if it stays red.
 3. Who is responsible per stage (role or user), and who escalations go to.
 4. Whether every request starts as a Lead, or some start directly as an Opportunity or Quotation (both are supported).
 5. Whether quotations are always emailed from ERPNext (this starts the Follow Up clock automatically) or sometimes sent by other channels (users then click "Mark proposal as sent" on the card).
+6. Two or three Survey Templates with their real items (cameras, NVRs, cable types) and price list.
