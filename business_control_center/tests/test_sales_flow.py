@@ -231,6 +231,14 @@ class TestSalesProcessFlow(FrappeTestCase):
 		self.assertFalse(
 			frappe.db.exists("ToDo", {"reference_type": "Process Tracker", "reference_name": tracker.name, "status": "Open"})
 		)
+		from business_control_center import api
+
+		card = next(
+			c for c in api.get_board_data(SALES_BOARD, {"show_closed": 1})["cards"] if c.name == tracker.name
+		)
+		self.assertEqual((card.open_doctype, card.open_name), ("Sales Order", so.name))
+		self.assertIn("Engineering Review", [r["doctype"] for r in card.related])
+		self.assertEqual(card.follow_up_total, 2)
 		linked = {(r.link_doctype, r.link_name) for r in tracker.linked_documents}
 		self.assertIn(("Sales Order", so.name), linked)
 		self.assertIn(("Site Survey", survey.name), linked)
@@ -302,8 +310,14 @@ class TestSalesProcessFlow(FrappeTestCase):
 		data = api.get_board_data(SALES_BOARD)
 		card = next(c for c in data["cards"] if c.name == tracker.name)
 		self.assertTrue(card.is_blocked)
+		# Clicking the card opens the record of its current stage; chips link every related record.
+		self.assertEqual((card.open_doctype, card.open_name), ("Opportunity", opp.name))
+		self.assertEqual([r["doctype"] for r in card.related], ["Lead", "Opportunity"])
 		self.assertGreaterEqual(data["summary"]["blocked"], 1)
 		self.assertEqual([c["stage"] for c in data["columns"]][0], "Customer Request")
+		from business_control_center.engine.tracker import least_loaded_user
+
+		self.assertTrue(least_loaded_user("Sales User", SALES_BOARD))
 		api.set_blocked(tracker.name, 0)
 		tracker.reload()
 		self.assertFalse(tracker.is_blocked)

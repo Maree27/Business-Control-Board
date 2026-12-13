@@ -58,3 +58,12 @@
 }
 .bcc-doc-link:hover { background: var(--gray-200); color: var(--text-color); text-decoration: none; }
 .bcc-empty { padding: 40px; }
+
+a.bcc-kpi, a.bcc-kpi:hover { text-decoration: none; color: inherit; }
+.bcc-card { cursor: pointer; }
+.bcc-card:hover { box-shadow: var(--shadow-sm); border-color: var(--gray-400); }
+.bcc-col-link { color: inherit; cursor: pointer; }
+.bcc-col-link:hover { text-decoration: underline; color: inherit; }
+.bcc-party { color: var(--text-muted); }
+.bcc-party:hover { color: var(--text-color); text-decoration: underline; }
+.bcc-owner { cursor: pointer; }

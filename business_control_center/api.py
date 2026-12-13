@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 import frappe
 from frappe import _
 from frappe.utils import cint, flt, now_datetime
@@ -96,6 +98,8 @@ def get_board_data(board: str, filters: str | dict | None = None):
 		limit_page_length=2000,
 	)
 
+	attach_related_records(cards, doc)
+
 	user_names = {}
 	for card in cards:
 		for field in ("responsible", "manager"):
@@ -154,6 +158,80 @@ def get_board_data(board: str, filters: str | dict | None = None):
 		"can_move": frappe.has_permission("Process Tracker", "write"),
 		"server_time": now_datetime(),
 	}
+
+
+# Most advanced document first: used when the stage has no document of its own yet.
+RECORD_PRIORITY = [
+	"Sales Order",
+	"Quotation",
+	"Supplier Quotation",
+	"Request for Quotation",
+	"Engineering Review",
+	"Site Survey",
+	"Opportunity",
+	"Lead",
+]
+# Shown as chips on the card, in process order.
+CHIP_ORDER = [
+	"Lead",
+	"Opportunity",
+	"Site Survey",
+	"Engineering Review",
+	"Request for Quotation",
+	"Supplier Quotation",
+	"Quotation",
+	"Sales Order",
+	"Customer",
+]
+STAGE_DOCTYPE_OVERRIDE = {"Sales Follow Up": "Quotation"}
+
+
+def attach_related_records(cards, board):
+	"""Give every card its related ERPNext records and the record to open for its current stage."""
+	if not cards:
+		return
+	rows = frappe.get_all(
+		"Process Linked Document",
+		filters={"parenttype": "Process Tracker", "parent": ("in", [c.name for c in cards])},
+		fields=["parent", "link_doctype", "link_name", "linked_on"],
+		order_by="linked_on asc",
+	)
+	latest = {}
+	counts = {}
+	for row in rows:
+		latest.setdefault(row.parent, {})[row.link_doctype] = row.link_name
+		key = (row.parent, row.link_doctype)
+		counts[key] = counts.get(key, 0) + 1
+	follow_ups = Counter(
+		frappe.get_all(
+			"Sales Follow Up",
+			filters={"process_tracker": ("in", [c.name for c in cards])},
+			pluck="process_tracker",
+		)
+	)
+	stage_doctype = {s.stage_name: s.quick_create_doctype for s in board.stages}
+
+	for card in cards:
+		docs = dict(latest.get(card.name, {}))
+		for field, doctype in (("lead", "Lead"), ("opportunity", "Opportunity"), ("quotation", "Quotation"),
+							   ("sales_order", "Sales Order"), ("customer", "Customer")):
+			if card.get(field):
+				docs[doctype] = card.get(field)
+		card.related = [
+			{"doctype": dt, "name": docs[dt], "count": counts.get((card.name, dt), 1)}
+			for dt in CHIP_ORDER
+			if docs.get(dt)
+		]
+		card.follow_up_total = follow_ups.get(card.name, 0)
+
+		wanted = stage_doctype.get(card.current_stage)
+		wanted = STAGE_DOCTYPE_OVERRIDE.get(wanted, wanted)
+		target = None
+		if wanted and docs.get(wanted):
+			target = (wanted, docs[wanted])
+		else:
+			target = next(((dt, docs[dt]) for dt in RECORD_PRIORITY if docs.get(dt)), None)
+		card.open_doctype, card.open_name = target if target else ("Process Tracker", card.name)
 
 
 @frappe.whitelist()

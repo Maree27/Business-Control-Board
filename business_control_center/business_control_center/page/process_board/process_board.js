@@ -185,26 +185,43 @@ class BCCProcessBoard {
 	render_summary() {
 		const s = this.data.summary;
 		const fmt_value = format_currency(s.pipeline_value, frappe.defaults.get_default("currency"), 0);
-		const chip = (key, label, value, color, filter) => `
-			<div class="bcc-kpi ${filter ? "bcc-kpi-click" : ""}" data-filter="${filter || ""}">
+		const open = { board: this.board, status: "Open" };
+		this.kpi_routes = {
+			open: () => this.open_list(open),
+			on_track: () => this.open_list({ ...open, sla_status: ["in", ["On Track", "No SLA"]] }),
+			due_soon: () => this.open_list({ ...open, sla_status: "Due Soon" }),
+			overdue: () => this.open_list({ ...open, sla_status: "Overdue" }),
+			blocked: () => this.open_list({ ...open, is_blocked: 1 }),
+			missed: () => this.open_list({ ...open, follow_up_missed: 1 }),
+			stalled: () => this.open_list({ ...open, is_stalled: 1 }),
+			value: () => frappe.set_route("query-report", "Process SLA Status", { board: this.board }),
+			won: () => this.open_list({ board: this.board, status: "Won" }),
+		};
+		const chip = (key, label, value, color) => `
+			<a class="bcc-kpi bcc-kpi-click" data-key="${key}" title="${__("Open the list")}">
 				<div class="bcc-kpi-value text-${color}">${value}</div>
 				<div class="bcc-kpi-label">${label}</div>
-			</div>`;
+			</a>`;
 		this.$body.find(".bcc-summary").html(`
 			${chip("open", __("Open items"), s.open, "default")}
 			${chip("on_track", __("On track"), s.on_track, "success")}
-			${chip("due_soon", __("Due soon"), s.due_soon, "warning", "attention")}
-			${chip("overdue", __("Overdue"), s.overdue, "danger", "attention")}
+			${chip("due_soon", __("Due soon"), s.due_soon, "warning")}
+			${chip("overdue", __("Overdue"), s.overdue, "danger")}
 			${chip("blocked", __("Blocked"), s.blocked, "danger")}
-			${chip("missed", __("Missed follow ups"), s.missed_follow_ups, "danger", "attention")}
+			${chip("missed", __("Missed follow ups"), s.missed_follow_ups, "danger")}
 			${chip("stalled", __("No activity"), s.stalled, "muted")}
 			${chip("value", __("Pipeline value"), fmt_value, "default")}
 			${chip("won", __("Won (30 days)"), s.won_30_days, "success")}
 		`);
 		this.$body.find(".bcc-kpi-click").on("click", (e) => {
-			const filter = $(e.currentTarget).attr("data-filter");
-			if (filter) this.fields[filter].set_value(this.fields[filter].get_value() ? 0 : 1);
+			e.preventDefault();
+			this.kpi_routes[$(e.currentTarget).attr("data-key")]();
 		});
+	}
+
+	open_list(filters, doctype = "Process Tracker") {
+		frappe.route_options = filters;
+		frappe.set_route("List", doctype);
 	}
 
 	render_columns() {
@@ -219,17 +236,25 @@ class BCCProcessBoard {
 					<div class="bcc-column-head" style="border-top-color: ${col.color || "var(--gray-400)"}">
 						<div class="bcc-column-title">
 							<span class="bcc-step">${col.idx}</span>
-							<span title="${frappe.utils.escape_html(col.action_hint || "")}">${__(col.stage)}</span>
-							<span class="bcc-count">${col.count}${col.wip_limit ? " / " + col.wip_limit : ""}</span>
+							<a class="bcc-col-link" data-action="stage" title="${frappe.utils.escape_html(col.action_hint || "")}">${__(col.stage)}</a>
+							<a class="bcc-count bcc-col-link" data-action="stage" title="${__("Open the list")}">${col.count}${col.wip_limit ? " / " + col.wip_limit : ""}</a>
 						</div>
 						<div class="bcc-column-meta">
 							${col.sla_days ? __("SLA {0} business days", [col.sla_days]) : col.is_final ? __("Final stage") : __("No time limit")}
-							${col.overdue ? `<span class="indicator-pill red">${__("{0} overdue", [col.overdue])}</span>` : ""}
-							${col.bottleneck ? `<span class="indicator-pill orange" title="${__("Too many items or too many overdue in this stage")}">${__("Bottleneck")}</span>` : ""}
+							${col.overdue ? `<a class="indicator-pill red bcc-col-link" data-action="overdue">${__("{0} overdue", [col.overdue])}</a>` : ""}
+							${col.bottleneck ? `<a class="indicator-pill orange bcc-col-link" data-action="bottleneck" title="${__("Too many items or too many overdue in this stage")}">${__("Bottleneck")}</a>` : ""}
 						</div>
 					</div>
 					<div class="bcc-column-body"></div>
 				</div>`);
+			$col.find(".bcc-col-link").on("click", (e) => {
+				e.preventDefault();
+				const action = $(e.currentTarget).attr("data-action");
+				const base = { board: this.board, current_stage: col.stage, status: "Open" };
+				if (action === "overdue") this.open_list({ ...base, sla_status: "Overdue" });
+				else if (action === "bottleneck") frappe.set_route("query-report", "Stage Bottleneck Analysis", { board: this.board });
+				else this.open_list(base);
+			});
 			const $body = $col.find(".bcc-column-body");
 			if (!cards.length) $body.append(`<div class="bcc-drop-hint text-muted">${__("No items")}</div>`);
 			cards.forEach((card) => $body.append(this.make_card(card, col)));
@@ -252,19 +277,31 @@ class BCCProcessBoard {
 		if (cint(card.escalation_level) >= 2) badges.push(`<span class="indicator-pill red">${__("Escalated")}</span>`);
 		if (["High", "Urgent"].includes(card.priority)) badges.push(`<span class="indicator-pill orange">${__(card.priority)}</span>`);
 
-		const links = BCC_LINKS.filter(([field]) => card[field])
-			.map(([field, doctype]) => `<a class="bcc-doc-link" href="/app/${frappe.router.slug(doctype)}/${encodeURIComponent(card[field])}"
-				title="${__(doctype)}: ${frappe.utils.escape_html(card[field])}">${__(doctype)}</a>`)
-			.join("");
+		const related = card.related || BCC_LINKS.filter(([f]) => card[f]).map(([f, dt]) => ({ doctype: dt, name: card[f], count: 1 }));
+		const chip_html = (r) => {
+			const many = r.count > 1 && r.doctype !== "Customer";
+			const href = many
+				? `/app/${frappe.router.slug(r.doctype)}?process_tracker=${encodeURIComponent(card.name)}`
+				: `/app/${frappe.router.slug(r.doctype)}/${encodeURIComponent(r.name)}`;
+			return `<a class="bcc-doc-link" href="${href}" title="${__(r.doctype)}: ${frappe.utils.escape_html(r.name)}">${__(r.doctype)}${many ? ` (${r.count})` : ""}</a>`;
+		};
+		let links = related.map(chip_html).join("");
+		if (card.follow_up_total) {
+			links += `<a class="bcc-doc-link" href="/app/sales-follow-up?process_tracker=${encodeURIComponent(card.name)}">${__("Follow ups")} (${card.follow_up_total})</a>`;
+		}
 
 		const party = card.party_name || card.customer || "";
 		const subtitle = party && party !== card.title ? party : users[card.responsible] || card.responsible || "";
+		const party_doc = card.customer ? ["customer", card.customer] : card.lead ? ["lead", card.lead] : null;
+		const party_link = party_doc && party && party !== card.title
+			? `<a class="bcc-party" href="/app/${party_doc[0]}/${encodeURIComponent(party_doc[1])}">${frappe.utils.escape_html(party)}</a>`
+			: null;
 		const value = card.expected_value
 			? `<span class="bcc-value">${format_currency(card.expected_value, card.currency, 0)}</span>`
 			: "";
 
 		const $card = $(`
-			<div class="bcc-card bcc-${color}" draggable="${this.data.can_move && card.status === "Open" ? "true" : "false"}" data-name="${card.name}">
+			<div class="bcc-card bcc-${color}" title="${__("Click to open {0} {1}", [__(card.open_doctype || "Process Tracker"), card.open_name || card.name])}" draggable="${this.data.can_move && card.status === "Open" ? "true" : "false"}" data-name="${card.name}">
 				<div class="bcc-card-top">
 					<a class="bcc-card-title" href="/app/process-tracker/${card.name}">${frappe.utils.escape_html(card.title || card.name)}</a>
 					<div class="dropdown bcc-card-menu">
@@ -272,18 +309,27 @@ class BCCProcessBoard {
 						<div class="dropdown-menu dropdown-menu-right"></div>
 					</div>
 				</div>
-				<div class="bcc-card-sub text-muted"><span>${frappe.utils.escape_html(subtitle)}</span> ${value}</div>
+				<div class="bcc-card-sub text-muted">${party_link || `<span>${frappe.utils.escape_html(subtitle)}</span>`} ${value}</div>
 				<div class="bcc-due text-${color === "yellow" ? "warning" : color === "red" ? "danger" : "muted"}">${due}</div>
 				${card.sla_status !== "No SLA" && card.status === "Open" ? `<div class="bcc-progress"><div class="bcc-progress-bar bcc-bar-${color}" style="width:${percent}%"></div></div>` : ""}
 				<div class="bcc-badges">${badges.join("")}</div>
 				<div class="bcc-card-foot">
 					<div class="bcc-links">${links}</div>
-					<div class="bcc-owner" title="${__("Responsible")}: ${frappe.utils.escape_html(users[card.responsible] || card.responsible || "")}">
+					<div class="bcc-owner" data-user="${frappe.utils.escape_html(card.responsible || "")}" title="${__("Show only this person's items")} · ${__("Responsible")}: ${frappe.utils.escape_html(users[card.responsible] || card.responsible || "")}">
 						${card.responsible ? frappe.avatar(card.responsible, "avatar-xs") : ""}
 					</div>
 				</div>
 			</div>`);
 		this.make_card_menu($card.find(".dropdown-menu"), card, col);
+		$card.on("click", (e) => {
+			if ($(e.target).closest("a, button, .dropdown, .bcc-owner").length) return;
+			frappe.set_route("Form", card.open_doctype || "Process Tracker", card.open_name || card.name);
+		});
+		$card.find(".bcc-owner").on("click", (e) => {
+			e.stopPropagation();
+			const user = $(e.currentTarget).attr("data-user");
+			if (user) this.fields.responsible.set_value(this.filters.responsible === user ? "" : user);
+		});
 		return $card;
 	}
 
@@ -304,7 +350,10 @@ class BCCProcessBoard {
 				action();
 			}).appendTo($menu);
 		};
-		add(__("Open item"), () => frappe.set_route("Form", "Process Tracker", card.name));
+		if (card.open_doctype && card.open_doctype !== "Process Tracker") {
+			add(__("Open {0}", [__(card.open_doctype)]), () => frappe.set_route("Form", card.open_doctype, card.open_name));
+		}
+		add(__("Open tracked item"), () => frappe.set_route("Form", "Process Tracker", card.name));
 		if (card.status !== "Open") return;
 		if (col.quick_create_doctype) {
 			add(__("Create {0}", [__(col.quick_create_doctype)]), () => this.quick_create(card, col.quick_create_doctype));

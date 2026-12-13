@@ -19,7 +19,7 @@ boards are added later by configuration plus small resolvers, not a rewrite.
 
 | Feature | Where |
 | --- | --- |
-| Kanban board with green / yellow / red cards, drag and drop, filters, KPIs | `/app/process-board` |
+| Kanban board with green / yellow / red cards, drag and drop, filters, KPIs. Everything is clickable: a card opens the record for its current stage (Opportunity, Site Survey, Engineering Review, RFQ, Quotation, Sales Order), chips open every related record, column counts and KPI tiles open the filtered list | `/app/process-board` |
 | Configurable stages: SLA in business days, warning %, responsible role/user, WIP limit, escalation user | **Control Board** form |
 | Rule engine: "when *document* is *created / submitted / changed* and *condition*, move to *stage*" | **Control Board → Automation Rules** |
 | Business-day deadlines using ERPNext **Holiday List** | automatic |

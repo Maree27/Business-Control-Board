@@ -44,7 +44,7 @@ That layer is the custom part.
 | **Engineering Review** | The bill of materials: survey lines priced from a Price List, total, one click to a Quotation or a supplier RFQ | Item Price, Price List, Quotation, Request for Quotation |
 | **Sales Follow Up** | Each customer contact with outcome and a mandatory next date | Contact, Quotation, Opportunity |
 | **Sales Team Scorecard** | Per salesperson: missed follow ups, items without a next step, follow ups and emails logged, quotations made, stages on time, won / lost, discipline score | Communication, Quotation, stage history |
-| **Process Board** page | Kanban: one column per stage, green/yellow/red cards, drag and drop, filters, KPIs, bottleneck flags, one-click "create next document" | Frappe desk page, realtime updates |
+| **Process Board** page | Kanban: one column per stage, green/yellow/red cards, drag and drop, filters, KPIs, bottleneck flags, one-click "create next document". Clicking a card opens the ERPNext record it is waiting on; chips open every related record; counts and KPI tiles open the filtered list | Frappe desk page, realtime updates |
 | Scheduler jobs | Every 15 min: SLA refresh, due-soon and overdue alerts, two-level escalation, stalled detection. Daily 07:00: manager digest | Notification Log (bell), Email Queue, ToDo |
 | Reports and workspace | *Process SLA Status*, *Stage Bottleneck Analysis*, 6 number cards, 4 charts, workspace | Script Report, Number Card, Dashboard Chart, Workspace |
 | ERPNext form banner | On Lead, Opportunity, RFQ, Supplier Quotation, Quotation and Sales Order: current stage, deadline, responsible, "Open on board" | `doctype_js` hook |

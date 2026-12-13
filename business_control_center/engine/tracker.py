@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 import frappe
 from frappe import _
 from frappe.utils import cint, get_datetime, now_datetime
@@ -300,13 +302,11 @@ def least_loaded_user(role: str, board_name: str) -> str | None:
 	users = [u for u in users if frappe.db.get_value("User", u, "enabled")]
 	if not users:
 		return None
-	load = dict(
+	load = Counter(
 		frappe.get_all(
 			"Process Tracker",
 			filters={"board": board_name, "status": ("in", OPEN_STATUSES), "responsible": ("in", users)},
-			fields=["responsible", "count(name) as open_items"],
-			group_by="responsible",
-			as_list=True,
+			pluck="responsible",
 		)
 	)
 	return sorted(users, key=lambda u: (load.get(u, 0), u))[0]
