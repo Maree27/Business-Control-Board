@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
-from business_control_center.engine import activity, resolver
+from business_control_center.engine import activity, notifications, resolver
 from business_control_center.engine import tracker as engine
 
 CACHE_KEY = "bcc_rule_map"
@@ -142,7 +142,7 @@ def apply_rule(doc, rule) -> str | None:
 		return None
 
 	responsible = doc.get(rule.responsible_field) if rule.responsible_field else None
-	if responsible and not frappe.db.exists("User", responsible):
+	if responsible in ("Administrator", "Guest") or (responsible and not frappe.db.exists("User", responsible)):
 		responsible = None
 	trigger = _("{0} {1}: {2}").format(_(doc.doctype), doc.name, rule.event.lower())
 
@@ -154,6 +154,10 @@ def apply_rule(doc, rule) -> str | None:
 		return None
 
 	tracker = frappe.get_doc("Process Tracker", name)
+	if rule.responsible_field == "owner":
+		# Whoever typed the document (or the engineer whose review drafted it) is not
+		# necessarily the salesperson: on a known deal the stage goes back to the deal owner.
+		responsible = None
 	if doc.doctype not in NOT_LINKED:
 		engine.link_document(tracker, doc, save=False)
 	else:
@@ -164,6 +168,15 @@ def apply_rule(doc, rule) -> str | None:
 		)
 
 	action = rule.action
+	if (
+		responsible
+		and action in ("Move to Stage", "Create Tracker")
+		and rule.target_stage == tracker.current_stage
+		and responsible != tracker.responsible
+	):
+		# e.g. the Opportunity owner takes over the request that started as a Lead.
+		tracker.responsible = responsible
+		tracker.manager = notifications.get_manager(engine.get_board(tracker.board), responsible) or tracker.manager
 	if action in ("Move to Stage", "Create Tracker") and rule.target_stage:
 		engine.move_to_stage(
 			tracker,

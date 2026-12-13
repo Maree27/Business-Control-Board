@@ -8,14 +8,14 @@ import frappe
 from frappe import _
 from frappe.utils import cint, get_datetime, now_datetime
 
-from business_control_center.engine import business_days as bd
 from business_control_center.engine import activity, notifications, sla
+from business_control_center.engine import business_days as bd
 
 OPEN_STATUSES = ("Open", "On Hold")
 
 # Fields on ERPNext documents copied onto the tracker so the board can show them without joins.
 PARTY_FIELDS = {
-	"Lead": {"lead": "name", "party_name": "lead_name", "company": "company"},
+	"Lead": {"lead": "name", "party_name": "company_name", "company": "company"},
 	"Opportunity": {
 		"opportunity": "name",
 		"party_name": "customer_name",
@@ -71,6 +71,7 @@ def create_tracker(board_name: str, source_doc=None, stage: str | None = None, r
 
 
 def sync_party_fields(tracker, doc):
+	auto_title = build_title(tracker)
 	mapping = PARTY_FIELDS.get(doc.doctype, {})
 	for target, source in mapping.items():
 		value = doc.get(source) if source != "name" else doc.name
@@ -84,16 +85,17 @@ def sync_party_fields(tracker, doc):
 			tracker.customer = party
 		elif party_type == "Lead" and party and not tracker.lead:
 			tracker.lead = party
-	if doc.doctype == "Lead" and doc.get("company_name") and not tracker.party_name:
-		tracker.party_name = doc.company_name
-	if not tracker.title or tracker.flags.retitle:
+	if doc.doctype == "Lead" and not tracker.party_name:
+		tracker.party_name = doc.get("company_name") or doc.get("lead_name")
+	# Keep the title in step with the party, unless someone typed their own title.
+	if not tracker.title or tracker.title == auto_title or tracker.is_new():
 		tracker.title = build_title(tracker)
 
 
 def build_title(tracker) -> str:
-	party = tracker.party_name or tracker.customer or tracker.lead or _("New Request")
-	ref = tracker.opportunity or tracker.lead or tracker.reference_name or ""
-	return f"{party} ({ref})" if ref and ref != party else party
+	"""Customer or company name. Document numbers are shown as links on the card instead."""
+	return tracker.party_name or tracker.customer or tracker.lead or _("New Request")
+
 
 
 def link_document(tracker, doc, stage: str | None = None, save: bool = True):
@@ -239,7 +241,9 @@ def _enter_stage(tracker, board, stage, triggered_by=None, responsible=None):
 	tracker.overdue_alert_sent = 0
 	tracker.escalation_level = 0
 	tracker.is_stalled = 0
-	tracker.responsible = responsible or _pick_responsible(board, stage, tracker.responsible) or tracker.responsible
+	tracker.responsible = (
+		responsible or _pick_responsible(board, stage, tracker.responsible, deal_owner(tracker)) or tracker.responsible
+	)
 	tracker.manager = notifications.get_manager(board, tracker.responsible) or tracker.manager
 	activity.ensure_follow_up_planned(tracker, board)
 	due = sla.compute_due(board.name, stage, now, tracker.next_follow_up_on)
@@ -282,14 +286,29 @@ def _close(tracker, status, now):
 	tracker.flags.closed = True
 
 
-def _pick_responsible(board, stage, current: str | None) -> str | None:
+def _pick_responsible(board, stage, current: str | None, owner: str | None = None) -> str | None:
+	"""Stage default, else the deal owner (the salesperson), else whoever has it now."""
 	if stage.default_responsible:
 		return stage.default_responsible
 	if not stage.responsible_role:
-		return current
-	if current and stage.responsible_role in frappe.get_roles(current):
-		return current
+		return owner or current
+	for user in (owner, current):
+		if user and stage.responsible_role in frappe.get_roles(user):
+			return user
 	return least_loaded_user(stage.responsible_role, board.name) or current
+
+
+def deal_owner(tracker) -> str | None:
+	"""The salesperson who owns the deal: Opportunity owner, else Lead owner."""
+	candidates = []
+	if tracker.get("opportunity"):
+		candidates.append(frappe.db.get_value("Opportunity", tracker.opportunity, "opportunity_owner"))
+	if tracker.get("lead"):
+		candidates.append(frappe.db.get_value("Lead", tracker.lead, "lead_owner"))
+	for user in candidates:
+		if user and user not in ("Administrator", "Guest") and frappe.db.get_value("User", user, "enabled"):
+			return user
+	return None
 
 
 def least_loaded_user(role: str, board_name: str) -> str | None:

@@ -350,6 +350,8 @@ class TestSalesProcessFlow(FrappeTestCase):
 		survey.status = "Completed"
 		for q in survey.questions:
 			q.answer = "ok"
+		for row in survey.items[1:]:
+			row.item_code = None  # templates may carry real items; keep the test independent of them
 		survey.items[0].item_code = ITEM
 		survey.items[0].qty = 8
 		survey.save(ignore_permissions=True)
@@ -368,6 +370,8 @@ class TestSalesProcessFlow(FrappeTestCase):
 		self.assertEqual(quotation.net_total, 2000)
 		tracker = tracker_of("Opportunity", opp.name)
 		self.assertEqual(tracker.current_stage, "Proposal Preparation")
+		# The proposal goes back to the salesperson, not to whoever drafted the Quotation.
+		self.assertEqual(tracker.responsible, "bcc.sales@example.com")
 
 	def test_follow_up_accountability(self):
 		lead, opp = self.make_opportunity()

@@ -75,6 +75,25 @@ class SiteSurvey(Document):
 			self.append("items", item)
 
 
+@frappe.whitelist()
+def get_survey_defaults(opportunity=None):
+	"""Values shown on a new survey form straight away, before it is saved."""
+	survey = frappe.new_doc("Site Survey")
+	survey.opportunity = opportunity
+	survey.fill_from_opportunity()
+	survey.survey_template = guess_template(opportunity)
+	values = {
+		f: survey.get(f)
+		for f in ("party_name", "site_address", "site_contact", "contact_phone", "survey_template")
+		if survey.get(f)
+	}
+	if survey.site_address:
+		from frappe.contacts.doctype.address.address import get_address_display
+
+		values["address_display"] = get_address_display(survey.site_address)
+	return values
+
+
 def guess_template(opportunity):
 	"""Pick the Survey Template whose solution type matches the Opportunity type or item groups."""
 	templates = frappe.get_all("Survey Template", filters={"enabled": 1}, fields=["name", "solution_type"])

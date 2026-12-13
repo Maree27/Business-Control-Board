@@ -45,14 +45,18 @@ def notify(board, users, subject: str, message: str, tracker, email: bool | None
 			e for e in (frappe.db.get_value("User", u, "email") for u in users) if e and "@" in e
 		]
 		if recipients:
-			frappe.sendmail(
-				recipients=recipients,
-				subject=subject,
-				message=body,
-				reference_doctype="Process Tracker",
-				reference_name=tracker.name,
-				now=False,
-			)
+			try:
+				frappe.sendmail(
+					recipients=recipients,
+					subject=subject,
+					message=body,
+					reference_doctype="Process Tracker",
+					reference_name=tracker.name,
+					now=False,
+				)
+			except frappe.OutgoingEmailError:
+				# No outgoing email account yet: the bell notification above still reaches the user.
+				pass
 
 
 def sync_assignment(tracker, board):

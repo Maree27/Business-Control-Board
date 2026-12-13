@@ -355,9 +355,12 @@ class BCCProcessBoard {
 		}
 		add(__("Open tracked item"), () => frappe.set_route("Form", "Process Tracker", card.name));
 		if (card.status !== "Open") return;
-		if (col.quick_create_doctype) {
-			add(__("Create {0}", [__(col.quick_create_doctype)]), () => this.quick_create(card, col.quick_create_doctype));
-		}
+		// Offer the document this stage needs and the one that starts the next stage, unless it exists already.
+		const has = (dt) => (card.related || []).some((r) => r.doctype === dt);
+		const next_col = this.data.columns.find((c) => c.idx === cint(card.stage_index) + 1);
+		[col.quick_create_doctype, next_col && next_col.quick_create_doctype]
+			.filter((dt, i, arr) => dt && arr.indexOf(dt) === i && (dt === "Sales Follow Up" || !has(dt)))
+			.forEach((dt) => add(__("Create {0}", [__(dt)]), () => this.quick_create(card, dt)));
 		if (["Follow Up", "Negotiation", "Proposal Submission"].includes(col.stage)) {
 			add(__("Log follow up"), () => this.quick_follow_up(card));
 		}
