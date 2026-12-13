@@ -1,0 +1,231 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:board_name",
+ "creation": "2026-12-13 03:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "board_name",
+  "board_type",
+  "enabled",
+  "cb_1",
+  "company",
+  "holiday_list",
+  "description",
+  "sb_stages",
+  "stages",
+  "sb_rules",
+  "rules",
+  "sb_alerts",
+  "warning_threshold",
+  "stalled_after_days",
+  "use_employee_hierarchy",
+  "follow_up_interval_days",
+  "high_value_amount",
+  "cb_2",
+  "default_manager",
+  "escalation_user",
+  "assign_todo",
+  "notify_on_stage_change",
+  "send_email_alerts"
+ ],
+ "fields": [
+  {
+   "fieldname": "board_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Board Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Sales",
+   "fieldname": "board_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Board Type",
+   "options": "Sales\nProject & Installation\nInternal Projects\nOther"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "description": "Used to count business days. Empty = company default holiday list, else Saturday/Sunday off.",
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "sb_stages",
+   "fieldtype": "Section Break",
+   "label": "Stages"
+  },
+  {
+   "fieldname": "stages",
+   "fieldtype": "Table",
+   "label": "Stages",
+   "options": "Control Board Stage",
+   "reqd": 1
+  },
+  {
+   "description": "Rules move items between stages automatically when ERPNext documents are created, submitted or changed. No manual status updates are needed.",
+   "fieldname": "sb_rules",
+   "fieldtype": "Section Break",
+   "label": "Automation Rules"
+  },
+  {
+   "fieldname": "rules",
+   "fieldtype": "Table",
+   "label": "Rules",
+   "options": "Stage Automation Rule"
+  },
+  {
+   "fieldname": "sb_alerts",
+   "fieldtype": "Section Break",
+   "label": "Alerts & Escalation"
+  },
+  {
+   "default": "70",
+   "fieldname": "warning_threshold",
+   "fieldtype": "Percent",
+   "label": "Default Warning At (%)"
+  },
+  {
+   "default": "5",
+   "fieldname": "stalled_after_days",
+   "fieldtype": "Float",
+   "label": "Flag As Stalled After (Business Days Without Activity)"
+  },
+  {
+   "default": "1",
+   "fieldname": "use_employee_hierarchy",
+   "fieldtype": "Check",
+   "label": "Use Employee 'Reports To' As Manager"
+  },
+  {
+   "default": "3",
+   "description": "Next follow up is planned automatically this many business days after each customer contact.",
+   "fieldname": "follow_up_interval_days",
+   "fieldtype": "Float",
+   "label": "Follow Up Every (Business Days)"
+  },
+  {
+   "description": "Items with an expected value at or above this amount are set to High priority automatically.",
+   "fieldname": "high_value_amount",
+   "fieldtype": "Currency",
+   "label": "High Priority From Value"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_manager",
+   "fieldtype": "Link",
+   "label": "Default Manager",
+   "options": "User"
+  },
+  {
+   "fieldname": "escalation_user",
+   "fieldtype": "Link",
+   "label": "Top Escalation User",
+   "options": "User"
+  },
+  {
+   "default": "1",
+   "fieldname": "assign_todo",
+   "fieldtype": "Check",
+   "label": "Create ToDo For Responsible"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_on_stage_change",
+   "fieldtype": "Check",
+   "label": "Notify Responsible On Stage Change"
+  },
+  {
+   "default": "1",
+   "fieldname": "send_email_alerts",
+   "fieldtype": "Check",
+   "label": "Also Send Alerts By Email"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-13 03:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Control Board",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales User",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Projects Manager",
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "board_name",
+ "track_changes": 1
+}

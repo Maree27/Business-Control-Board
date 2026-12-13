@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-13 03:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "stage",
+  "entered_on",
+  "due_on",
+  "exited_on",
+  "result",
+  "business_days_taken",
+  "cb_1",
+  "sla_days",
+  "responsible",
+  "triggered_by",
+  "escalation_level"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "stage",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Stage"
+  },
+  {
+   "columns": 2,
+   "fieldname": "entered_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Entered On"
+  },
+  {
+   "columns": 2,
+   "fieldname": "due_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Due On"
+  },
+  {
+   "columns": 2,
+   "fieldname": "exited_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Exited On"
+  },
+  {
+   "columns": 1,
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Result",
+   "options": "In Progress\nOn Time\nLate\nSkipped"
+  },
+  {
+   "columns": 1,
+   "fieldname": "business_days_taken",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Business Days",
+   "precision": "2"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sla_days",
+   "fieldtype": "Float",
+   "label": "SLA (Business Days)"
+  },
+  {
+   "fieldname": "responsible",
+   "fieldtype": "Link",
+   "label": "Responsible",
+   "options": "User"
+  },
+  {
+   "fieldname": "triggered_by",
+   "fieldtype": "Small Text",
+   "label": "Triggered By"
+  },
+  {
+   "fieldname": "escalation_level",
+   "fieldtype": "Int",
+   "label": "Max Escalation Level"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-13 03:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Process Stage Log",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

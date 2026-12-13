@@ -1,0 +1,115 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-13 03:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "reference_doctype",
+  "event",
+  "condition",
+  "action",
+  "target_stage",
+  "cb_1",
+  "create_if_missing",
+  "allow_backward",
+  "responsible_field",
+  "description"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "columns": 2,
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "When Document",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "default": "After Insert",
+   "fieldname": "event",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Event",
+   "options": "After Insert\nOn Update\nOn Submit\nOn Cancel\nOn Change",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "description": "Optional Python expression, e.g. <code>doc.status == \"Completed\"</code>. Available: doc, previous (document before save), has_changed(fieldname).",
+   "fieldname": "condition",
+   "fieldtype": "Code",
+   "in_list_view": 1,
+   "label": "Condition",
+   "options": "Python"
+  },
+  {
+   "columns": 2,
+   "default": "Move to Stage",
+   "fieldname": "action",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Action",
+   "options": "Move to Stage\nCreate Tracker\nMark Won\nMark Lost\nBlock\nUnblock\nLink Only",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "depends_on": "eval:in_list(['Move to Stage','Create Tracker'], doc.action)",
+   "fieldname": "target_stage",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Target Stage"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Start a new tracked item when no existing item can be found for this document.",
+   "fieldname": "create_if_missing",
+   "fieldtype": "Check",
+   "label": "Create Tracker If Missing"
+  },
+  {
+   "fieldname": "allow_backward",
+   "fieldtype": "Check",
+   "label": "Allow Moving Backward"
+  },
+  {
+   "description": "Fieldname on the document that holds the responsible user, e.g. opportunity_owner.",
+   "fieldname": "responsible_field",
+   "fieldtype": "Data",
+   "label": "Responsible From Field"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-13 03:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Stage Automation Rule",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

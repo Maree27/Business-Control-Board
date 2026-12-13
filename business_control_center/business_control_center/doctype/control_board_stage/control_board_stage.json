@@ -1,0 +1,151 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-13 03:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "stage_name",
+  "sla_days",
+  "warning_threshold",
+  "responsible_role",
+  "default_responsible",
+  "cb_1",
+  "escalation_user",
+  "escalate_after_days",
+  "wip_limit",
+  "color",
+  "sb_behaviour",
+  "is_final",
+  "is_skippable",
+  "use_next_follow_up_date",
+  "cb_2",
+  "quick_create_doctype",
+  "action_hint"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "stage_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Stage",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "description": "Maximum business days allowed in this stage. 0 = no time limit.",
+   "fieldname": "sla_days",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "SLA (Business Days)"
+  },
+  {
+   "columns": 1,
+   "description": "Card turns yellow when this share of the SLA is used. Empty = board default.",
+   "fieldname": "warning_threshold",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Warning At (%)"
+  },
+  {
+   "columns": 2,
+   "description": "If set, work is auto-assigned to the least loaded user with this role.",
+   "fieldname": "responsible_role",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Responsible Role",
+   "options": "Role"
+  },
+  {
+   "columns": 2,
+   "fieldname": "default_responsible",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Default Responsible",
+   "options": "User"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Second-level escalation for this stage. Empty = board escalation user.",
+   "fieldname": "escalation_user",
+   "fieldtype": "Link",
+   "label": "Escalate To",
+   "options": "User"
+  },
+  {
+   "default": "1",
+   "fieldname": "escalate_after_days",
+   "fieldtype": "Float",
+   "label": "Escalate After (Business Days Overdue)"
+  },
+  {
+   "columns": 1,
+   "description": "Column is flagged as a bottleneck when it holds more open items than this.",
+   "fieldname": "wip_limit",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "WIP Limit"
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "label": "Column Color"
+  },
+  {
+   "fieldname": "sb_behaviour",
+   "fieldtype": "Section Break",
+   "label": "Behaviour"
+  },
+  {
+   "description": "Reaching this stage closes the item as Won.",
+   "fieldname": "is_final",
+   "fieldtype": "Check",
+   "label": "Final Stage (Won)"
+  },
+  {
+   "description": "Items may jump over this stage without an alert.",
+   "fieldname": "is_skippable",
+   "fieldtype": "Check",
+   "label": "Optional Stage"
+  },
+  {
+   "description": "Use the item's Next Follow Up date as the deadline when it is set.",
+   "fieldname": "use_next_follow_up_date",
+   "fieldtype": "Check",
+   "label": "Due Date From Next Follow Up"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Shown as a one-click button on the board card.",
+   "fieldname": "quick_create_doctype",
+   "fieldtype": "Link",
+   "label": "Next Document To Create",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "action_hint",
+   "fieldtype": "Small Text",
+   "label": "What Should Happen In This Stage"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-13 03:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Control Board Stage",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

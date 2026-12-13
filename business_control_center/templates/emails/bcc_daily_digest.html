@@ -1,0 +1,23 @@
+<h3>{{ _("Items that need your attention") }}</h3>
+<table cellpadding="6" style="border-collapse: collapse; width: 100%; font-size: 13px;">
+	<tr style="background: #f4f5f6; text-align: left;">
+		<th>{{ _("Item") }}</th><th>{{ _("Stage") }}</th><th>{{ _("Responsible") }}</th>
+		<th>{{ _("Status") }}</th><th>{{ _("Due") }}</th>
+	</tr>
+	{% for row in items %}
+	<tr style="border-top: 1px solid #e2e6e9;">
+		<td><a href="{{ frappe.utils.get_url_to_form('Process Tracker', row.name) }}">{{ row.title or row.name }}</a></td>
+		<td>{{ row.current_stage }}</td>
+		<td>{{ row.responsible or "" }}</td>
+		<td>
+			{% if row.is_blocked %}<b style="color:#e03636">{{ _("Blocked") }}</b>
+			{% elif row.follow_up_missed %}<b style="color:#e03636">{{ _("Follow up missed") }}</b>
+			{% elif row.sla_status == "Overdue" %}<b style="color:#e03636">{{ _("Overdue") }} ({{ "%.1f"|format(row.days_overdue or 0) }}d)</b>
+			{% elif row.sla_status == "Due Soon" %}<b style="color:#c98a00">{{ _("Due soon") }}</b>
+			{% else %}{{ _("No activity") }}{% endif %}
+		</td>
+		<td>{{ frappe.utils.format_datetime(row.stage_due_on) if row.stage_due_on else "" }}</td>
+	</tr>
+	{% endfor %}
+</table>
+<p><a href="{{ url }}">{{ _("Open the control board") }}</a></p>

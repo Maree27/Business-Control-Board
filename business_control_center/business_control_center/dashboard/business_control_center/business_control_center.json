@@ -1,0 +1,55 @@
+{
+ "cards": [
+  {
+   "card": "Open Sales Items"
+  },
+  {
+   "card": "Sales Items Due Soon"
+  },
+  {
+   "card": "Overdue Sales Items"
+  },
+  {
+   "card": "Blocked Sales Items"
+  },
+  {
+   "card": "Missed Follow Ups"
+  },
+  {
+   "card": "Escalated Sales Items"
+  },
+  {
+   "card": "Sales Won This Month"
+  }
+ ],
+ "charts": [
+  {
+   "chart": "Open Items By Stage",
+   "width": "Full"
+  },
+  {
+   "chart": "Open Items By SLA Status",
+   "width": "Half"
+  },
+  {
+   "chart": "Overdue Items By Responsible",
+   "width": "Half"
+  },
+  {
+   "chart": "Sales Items Won",
+   "width": "Full"
+  }
+ ],
+ "creation": "2026-12-12 03:00:00.000000",
+ "dashboard_name": "Business Control Center",
+ "docstatus": 0,
+ "doctype": "Dashboard",
+ "idx": 0,
+ "is_default": 0,
+ "is_standard": 1,
+ "modified": "2026-12-12 03:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Business Control Center",
+ "name": "Business Control Center",
+ "owner": "Administrator"
+}
