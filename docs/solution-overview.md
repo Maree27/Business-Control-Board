@@ -149,10 +149,10 @@ where it stands.
 
 | Step | Before | With the app |
 | --- | --- | --- |
-| Survey | Paper or notes | **Site Survey** on a phone or tablet. The technician picks a **Survey Template** (CCTV, Access Control, Structured Cabling, or your own) which fills a checklist and the typical devices, equipment and cable. Mandatory checks must be answered before the survey can be completed. Photos per line, site location, contact. |
-| Device / equipment selection | Engineer's spreadsheet | **Engineering Review** is created from the survey with one click, already holding every line the technician recorded (category, item, specification e.g. "Cat6 UTP", location, quantity / cable length). The engineer adjusts the selection. |
-| Bill of materials and pricing | Retyped | Rates come from the ERPNext **Price List**, amounts and total are calculated. Lines that need a supplier price are ticked, and one click creates the supplier **Request for Quotation**. |
-| Quotation | Retyped | One click on the Engineering Review creates the customer **Quotation** with the same items, quantities and rates. |
+| Survey | Paper or notes | **Site Survey** on a phone or tablet, with customer, address, contact and phone already filled in from the Opportunity. The technician picks a **Survey Template** (CCTV, Access Control, Structured Cabling, or your own) which fills a checklist and the typical devices, equipment and cable. Mandatory checks must be answered before the survey can be completed. Photos per line, site location, contact. |
+| Device / equipment selection | Engineer's spreadsheet | **Engineering Review** is created automatically when the survey is completed, already holding every line the technician recorded (category, item, specification e.g. "Cat6 UTP", location, quantity / cable length). The engineer adjusts the selection. |
+| Bill of materials and pricing | Retyped | Rates come from the ERPNext **Price List**. Lines with no price are ticked automatically for a supplier quote, and one click creates the supplier **Request for Quotation**. When the Supplier Quotation is submitted, its prices plus the markup are copied in. |
+| Quotation | Retyped | As soon as every line has a price, the customer **Quotation** is drafted automatically with the same items, quantities and rates. |
 | Visibility | None | Each step moves the card on the board automatically (Site Survey → Engineering → Supplier Quotation → Proposal Preparation) with its own deadline. |
 
 The Survey Templates are where the company's know-how lives: the questions a
@@ -167,9 +167,9 @@ field use shows the need.
 
 | Control | How it works |
 | --- | --- |
-| No quotation without a next step | Every **Sales Follow Up** must have a *next follow up date* unless the outcome is Lost or Verbal Approval. The Follow Up stage deadline is that date. |
+| No quotation without a next step | When a deal enters Follow Up, and after every customer contact, the next follow up date is planned automatically (board setting, default every 3 business days). The salesperson can change it but never has to type it. |
 | Missed follow up detection | If the planned date passes with nothing logged, the item is flagged **Follow up missed**, shown in red on the board, and the salesperson and their manager are alerted once. |
-| Activity evidence | Follow ups, emails sent from ERPNext on Leads / Opportunities / Quotations, quotations created and stage moves are all recorded with who and when. Items with no activity for N business days are flagged as **No activity**. |
+| Activity evidence, no extra forms | An email sent or a call logged from ERPNext, or a comment written on the Lead / Opportunity / Quotation, **counts as the follow up**. Quotations created and stage moves are recorded with who and when. Items with no activity for N business days are flagged as **No activity**. |
 | Proposal deadlines | Each stage has an SLA in business days, e.g. 3 days to prepare a quotation. Late items turn red and escalate to the manager, then to the top escalation user. |
 | **Sales Team Scorecard** report | One row per salesperson for any period: open items, overdue, missed follow ups, items without a next follow up, follow ups logged, emails sent, quotations made, % of stages finished on time, won / lost and value, and a **discipline score** (40% stages on time, 35% follow ups kept, 25% activity per open item). Sorted worst first. |
 | Daily digest | Every manager gets one email each morning with overdue, due soon, blocked, stalled and missed follow up items. |
@@ -186,6 +186,41 @@ commitments and who is not, without asking anyone to fill in extra reports.
 - Rules, SLAs, templates and responsibilities are configuration, so changes
   after go-live do not need a developer.
 - Phased, so each phase pays for itself before the next starts.
+
+### 7.4 "We don't want too much manual entry"
+
+The rule is: people work in ERPNext as they already do, and the app watches.
+Typing is only asked for when the information exists nowhere else.
+
+**Filled in automatically**
+
+| What | From |
+| --- | --- |
+| Creating the tracked item, its stage, deadline, colour, responsible, manager | Lead / Opportunity / Quotation / Sales Order events, board rules, Employee *Reports To* |
+| Customer, party name, value, currency, latest quotation, sales order | The ERPNext documents as they are created; the customer is picked up when the Lead is converted |
+| Priority | Set to High automatically when the expected value passes the board's threshold |
+| Follow up done | Emails and calls sent from ERPNext, comments on the deal, or the quick follow up button |
+| Next follow up date | Planned N business days after each contact (Holiday List aware) |
+| Missed follow ups, stalled and overdue items, escalations | Scheduler, every 15 minutes |
+| Site Survey: customer, address, contact, phone, date, technician | The Opportunity and the logged-in user |
+| Survey checklist and typical items | Survey Template, chosen automatically from the Opportunity type / item groups when it matches |
+| Engineering Review | Created automatically when the survey is completed, with every survey line, the engineer from the board and the default price list |
+| Prices in the bill of materials | Price List; supplier prices plus markup copied in automatically when a Supplier Quotation is submitted |
+| Lines that need a supplier quote | Ticked automatically when an item has no price on file |
+| Customer Quotation | Drafted automatically as soon as every line has a price |
+| Scorecard | Counted from transactions only (follow ups, emails, calls, comments, quotations, stage history, won / lost) |
+
+**Still needs a person** (each is information only that person has)
+
+| What | Who | Effort |
+| --- | --- | --- |
+| The Lead or Opportunity itself (customer and request) | Sales | Same as today |
+| Survey answers, quantities, cable lengths, photos | Technician on site | Template pre-fills the list; they type numbers |
+| Picking the actual item for lines the template only describes (e.g. "IP camera") | Engineer | Once per line; better templates with real items reduce this |
+| Approving and submitting the Quotation, emailing it | Sales | Same as today |
+| Outcome of a phone call or meeting held outside ERPNext | Sales | One click on the card ("Log follow up", outcome only) |
+| Blocked reason, lost reason | Sales | Only when it happens |
+| One-time setup: SLA days, responsibles, Holiday List, Survey Templates, markup | Admin | Once, at go-live |
 
 ## 8. Phased plan (sales cycle first)
 

@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
-from business_control_center.engine import resolver
+from business_control_center.engine import activity, resolver
 from business_control_center.engine import tracker as engine
 
 CACHE_KEY = "bcc_rule_map"
@@ -157,7 +157,11 @@ def apply_rule(doc, rule) -> str | None:
 	if doc.doctype not in NOT_LINKED:
 		engine.link_document(tracker, doc, save=False)
 	else:
-		tracker.last_activity_on = frappe.utils.now_datetime()
+		activity.record_touch(
+			tracker,
+			engine.get_board(tracker.board),
+			counts_as_follow_up=is_customer_contact(doc),
+		)
 
 	action = rule.action
 	if action in ("Move to Stage", "Create Tracker") and rule.target_stage:
@@ -178,5 +182,15 @@ def apply_rule(doc, rule) -> str | None:
 	elif action == "Unblock":
 		engine.set_blocked(tracker, False, save=False)
 
+	activity.ensure_follow_up_planned(tracker, engine.get_board(tracker.board))
 	tracker.save(ignore_permissions=True)
 	return tracker.name
+
+
+def is_customer_contact(doc) -> bool:
+	"""Outgoing email / call / message, or a note written on the deal, counts as a follow up."""
+	if doc.doctype == "Communication":
+		return doc.get("sent_or_received") == "Sent" or doc.get("communication_medium") in ("Phone", "Meeting", "Chat")
+	if doc.doctype == "Comment":
+		return doc.get("comment_type") in ("Comment", "Info") and doc.get("owner") not in ("Administrator", "Guest")
+	return False

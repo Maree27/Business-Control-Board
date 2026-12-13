@@ -28,6 +28,9 @@ def resolve(doc, board: str, depth: int = 0) -> str | None:
 	if depth > 4 or doc is None:
 		return None
 
+	if doc.doctype == "Process Tracker":
+		return doc.name if doc.board == board else None
+
 	own = doc.get("process_tracker")
 	if own and frappe.db.get_value("Process Tracker", own, "board") == board:
 		return own
@@ -118,6 +121,10 @@ def _communication(doc, board, depth):
 	return None
 
 
+def _customer(doc, board, depth):
+	return _via("Lead", doc.get("lead_name"), board, depth)
+
+
 def _own_app_doc(doc, board, depth):
 	"""Site Survey / Engineering Review / Sales Follow Up: fall back to their opportunity or quotation."""
 	for field, doctype in (("quotation", "Quotation"), ("opportunity", "Opportunity"), ("site_survey", "Site Survey")):
@@ -135,6 +142,8 @@ RESOLVERS = {
 	"Request for Quotation": _request_for_quotation,
 	"Sales Order": _sales_order,
 	"Communication": _communication,
+	"Comment": _communication,
+	"Customer": _customer,
 	"Site Survey": _own_app_doc,
 	"Engineering Review": _own_app_doc,
 	"Sales Follow Up": _own_app_doc,

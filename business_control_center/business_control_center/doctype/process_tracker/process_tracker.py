@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
+from frappe.utils import flt
 
 from business_control_center.engine import notifications, sla
 from business_control_center.engine import tracker as engine
@@ -18,6 +19,9 @@ class ProcessTracker(Document):
 			self.title = engine.build_title(self)
 		if not self.manager:
 			self.manager = notifications.get_manager(board, self.responsible)
+		if board.high_value_amount and flt(self.expected_value) >= flt(board.high_value_amount):
+			if self.priority in (None, "", "Low", "Medium"):
+				self.priority = "High"
 		sla.evaluate(self, board)
 
 	def on_update(self):

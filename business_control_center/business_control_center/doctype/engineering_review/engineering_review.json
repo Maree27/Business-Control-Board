@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 0,
  "autoname": "ENG-.YYYY.-.#####",
- "creation": "2026-12-12 03:00:00.000000",
+ "creation": "2026-12-13 03:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -17,6 +17,7 @@
   "target_date",
   "bom",
   "price_list",
+  "markup_percent",
   "currency",
   "sb_solution",
   "solution_summary",
@@ -24,6 +25,7 @@
   "items",
   "total_amount",
   "requires_supplier_quotation",
+  "quotation",
   "completed_on"
  ],
  "fields": [
@@ -92,11 +94,17 @@
    "options": "BOM"
   },
   {
-   "description": "Empty rates are filled from this price list.",
+   "description": "Empty rates are filled from this price list (default: Selling Settings).",
    "fieldname": "price_list",
    "fieldtype": "Link",
    "label": "Price List",
    "options": "Price List"
+  },
+  {
+   "description": "Applied when supplier quotation prices are copied in automatically.",
+   "fieldname": "markup_percent",
+   "fieldtype": "Percent",
+   "label": "Markup On Supplier Prices (%)"
   },
   {
    "fieldname": "currency",
@@ -140,6 +148,13 @@
    "read_only": 1
   },
   {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation",
+   "read_only": 1
+  },
+  {
    "fieldname": "completed_on",
    "fieldtype": "Datetime",
    "label": "Completed On",
@@ -148,7 +163,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 03:00:00.000000",
+ "modified": "2026-12-13 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Business Control Center",
  "name": "Engineering Review",

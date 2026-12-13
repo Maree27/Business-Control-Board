@@ -51,8 +51,11 @@ def after_migrate():
 	create_custom_fields(get_custom_fields(), ignore_validate=True)
 	if not frappe.db.exists("Control Board", SALES_BOARD):
 		create_sales_board()
+	else:
+		add_missing_default_rules(SALES_BOARD)
 	if not frappe.db.count("Survey Template"):
 		create_survey_templates()
+	ensure_settings_defaults()
 	from business_control_center.engine.automation import clear_rule_cache
 
 	clear_rule_cache()
@@ -65,12 +68,35 @@ def before_uninstall():
 			frappe.delete_doc("Custom Field", name, ignore_permissions=True)
 
 
+SETTINGS_DEFAULTS = {
+	"enable_alerts": 1,
+	"enable_escalation": 1,
+	"daily_digest": 1,
+	"auto_create_engineering_review": 1,
+	"auto_create_quotation": 1,
+	"default_markup_percent": 25,
+}
+
+
+def ensure_settings_defaults():
+	"""Give settings added in a later version their default value on existing sites."""
+	for field, value in SETTINGS_DEFAULTS.items():
+		stored = frappe.db.sql(
+			"select value from `tabSingles` where doctype='Business Control Settings' and field=%s", field
+		)
+		if not stored:
+			frappe.db.set_single_value("Business Control Settings", field, value)
+
+
 def setup_settings():
 	settings = frappe.get_single("Business Control Settings")
 	settings.enable_alerts = 1
 	settings.enable_escalation = 1
 	settings.daily_digest = 1
 	settings.weekend_days = settings.weekend_days or "Saturday\nSunday"
+	settings.auto_create_engineering_review = 1
+	settings.auto_create_quotation = 1
+	settings.default_markup_percent = settings.default_markup_percent or 25
 	settings.save(ignore_permissions=True)
 
 
@@ -190,7 +216,12 @@ SALES_RULES = [
 	 "description": "Emailing the Quotation to the customer starts the follow up clock."},
 	{"reference_doctype": "Communication", "event": "After Insert", "action": "Link Only",
 	 "condition": 'doc.communication_type == "Communication"',
-	 "description": "Every email or call logged on a Lead, Opportunity or Quotation counts as activity."},
+	 "description": "Emails and calls on a Lead, Opportunity or Quotation count as activity; outgoing ones count as a follow up."},
+	{"reference_doctype": "Comment", "event": "After Insert", "action": "Link Only",
+	 "condition": 'doc.comment_type == "Comment" and doc.reference_doctype in ("Lead", "Opportunity", "Quotation")',
+	 "description": "A note written on the deal counts as a follow up."},
+	{"reference_doctype": "Customer", "event": "After Insert", "action": "Link Only",
+	 "description": "When a Lead becomes a Customer, the tracked item picks up the customer."},
 	# Follow up and negotiation
 	{"reference_doctype": "Sales Follow Up", "event": "After Insert", "action": "Move to Stage",
 	 "target_stage": "Follow Up"},
@@ -211,6 +242,30 @@ SALES_RULES = [
 ]
 
 
+def _rule_key(rule):
+	return (
+		rule.get("reference_doctype"),
+		rule.get("event"),
+		rule.get("action"),
+		rule.get("target_stage") or "",
+		(rule.get("condition") or "").strip(),
+	)
+
+
+def add_missing_default_rules(name: str = SALES_BOARD):
+	"""Rules added in a later version of the app are appended to an existing board on migrate.
+	Rules the user changed or disabled are left alone (only exact new ones are added)."""
+	board = frappe.get_doc("Control Board", name)
+	existing = {_rule_key(r.as_dict()) for r in board.rules}
+	added = False
+	for rule in SALES_RULES:
+		if _rule_key(rule) not in existing and frappe.db.exists("DocType", rule["reference_doctype"]):
+			board.append("rules", dict(enabled=1, **rule))
+			added = True
+	if added:
+		board.save(ignore_permissions=True)
+
+
 def create_sales_board(name: str = SALES_BOARD):
 	if frappe.db.exists("Control Board", name):
 		return frappe.get_doc("Control Board", name)
@@ -226,6 +281,7 @@ def create_sales_board(name: str = SALES_BOARD):
 			"warning_threshold": 70,
 			"stalled_after_days": 5,
 			"use_employee_hierarchy": 1,
+			"follow_up_interval_days": 3,
 			"assign_todo": 1,
 			"notify_on_stage_change": 1,
 			"send_email_alerts": 1,

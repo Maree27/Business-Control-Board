@@ -28,7 +28,8 @@ def get_columns():
 		{"fieldname": "no_next_step", "label": _("No Next Follow Up"), "fieldtype": "Int", "width": 120},
 		{"fieldname": "stalled", "label": _("No Activity"), "fieldtype": "Int", "width": 90},
 		{"fieldname": "follow_ups", "label": _("Follow Ups Logged"), "fieldtype": "Int", "width": 120},
-		{"fieldname": "emails", "label": _("Emails Sent"), "fieldtype": "Int", "width": 100},
+		{"fieldname": "emails", "label": _("Emails & Calls"), "fieldtype": "Int", "width": 110},
+		{"fieldname": "notes", "label": _("Notes On Deals"), "fieldtype": "Int", "width": 110},
 		{"fieldname": "quotations", "label": _("Quotations Made"), "fieldtype": "Int", "width": 110},
 		{"fieldname": "on_time_percent", "label": _("Stages On Time"), "fieldtype": "Percent", "width": 110},
 		{"fieldname": "avg_days_idle", "label": _("Avg Days Since Activity"), "fieldtype": "Float", "precision": 1, "width": 150},
@@ -59,7 +60,16 @@ def get_data(filters):
 		"Communication",
 		filters={
 			"communication_type": "Communication",
-			"sent_or_received": "Sent",
+			"reference_doctype": ("in", TRACKED_REFERENCES),
+			"creation": ("between", period),
+		},
+		or_filters={"sent_or_received": "Sent", "communication_medium": ("in", ("Phone", "Meeting", "Chat"))},
+		fields=["owner"],
+	)
+	notes = frappe.get_all(
+		"Comment",
+		filters={
+			"comment_type": "Comment",
 			"reference_doctype": ("in", TRACKED_REFERENCES),
 			"creation": ("between", period),
 		},
@@ -82,6 +92,7 @@ def get_data(filters):
 
 	users = {r.responsible for r in open_items + closed if r.responsible}
 	users |= {f.done_by or f.owner for f in follow_ups}
+	users |= {e.owner for e in emails} | {n.owner for n in notes}
 	users |= {l.responsible for l in logs if l.responsible}
 	users -= {None, "", "Administrator", "Guest"}
 
@@ -99,6 +110,7 @@ def get_data(filters):
 			stalled=len([r for r in mine if r.is_stalled]),
 			follow_ups=len([f for f in follow_ups if (f.done_by or f.owner) == user]),
 			emails=len([e for e in emails if e.owner == user]),
+			notes=len([n for n in notes if n.owner == user]),
 			quotations=len([q for q in quotations if q.owner == user]),
 			won=len([c for c in closed if c.responsible == user and c.status == "Won"]),
 			lost=len([c for c in closed if c.responsible == user and c.status == "Lost"]),
@@ -119,7 +131,8 @@ def discipline_score(row) -> float:
 	on_time = (row.on_time_percent if row.on_time_percent is not None else 100) / 100
 	problems = row.missed_follow_ups + row.no_next_step
 	kept = 1 - min(1, problems / row.open_items) if row.open_items else 1
-	activity = min(1, (row.follow_ups + row.emails) / row.open_items) if row.open_items else 1
+	touches = row.follow_ups + row.emails + row.notes
+	activity = min(1, touches / row.open_items) if row.open_items else 1
 	return round((0.40 * on_time + 0.35 * kept + 0.25 * activity) * 100, 1)
 
 
@@ -139,6 +152,7 @@ def get_summary(data):
 	return [
 		{"label": _("Missed Follow Ups"), "value": sum(d.missed_follow_ups for d in data), "indicator": "Red"},
 		{"label": _("Follow Ups Logged"), "value": sum(d.follow_ups for d in data), "indicator": "Blue"},
-		{"label": _("Emails Sent"), "value": sum(d.emails for d in data), "indicator": "Blue"},
+		{"label": _("Emails & Calls"), "value": sum(d.emails for d in data), "indicator": "Blue"},
+		{"label": _("Notes On Deals"), "value": sum(d.notes for d in data), "indicator": "Blue"},
 		{"label": _("Won"), "value": sum(d.won for d in data), "indicator": "Green"},
 	]

@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 0,
  "autoname": "field:board_name",
- "creation": "2026-12-12 03:00:00.000000",
+ "creation": "2026-12-13 03:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -21,6 +21,8 @@
   "warning_threshold",
   "stalled_after_days",
   "use_employee_hierarchy",
+  "follow_up_interval_days",
+  "high_value_amount",
   "cb_2",
   "default_manager",
   "escalation_user",
@@ -122,6 +124,19 @@
    "label": "Use Employee 'Reports To' As Manager"
   },
   {
+   "default": "3",
+   "description": "Next follow up is planned automatically this many business days after each customer contact.",
+   "fieldname": "follow_up_interval_days",
+   "fieldtype": "Float",
+   "label": "Follow Up Every (Business Days)"
+  },
+  {
+   "description": "Items with an expected value at or above this amount are set to High priority automatically.",
+   "fieldname": "high_value_amount",
+   "fieldtype": "Currency",
+   "label": "High Priority From Value"
+  },
+  {
    "fieldname": "cb_2",
    "fieldtype": "Column Break"
   },
@@ -158,7 +173,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 03:00:00.000000",
+ "modified": "2026-12-13 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Business Control Center",
  "name": "Control Board",

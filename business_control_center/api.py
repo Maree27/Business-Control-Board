@@ -284,3 +284,28 @@ def get_quick_create_defaults(name: str, doctype: str):
 			values["quotation"] = t.quotation
 	return values
 
+
+
+@frappe.whitelist()
+def log_follow_up(
+	name: str,
+	outcome: str,
+	summary: str | None = None,
+	follow_up_type: str = "Call",
+	next_follow_up_on: str | None = None,
+):
+	"""One-click follow up from the board: only the outcome is needed, the rest is filled in."""
+	tracker = frappe.get_doc("Process Tracker", name)
+	tracker.check_permission("write")
+	follow_up = frappe.get_doc(
+		{
+			"doctype": "Sales Follow Up",
+			"process_tracker": tracker.name,
+			"outcome": outcome,
+			"follow_up_type": follow_up_type or "Call",
+			"summary": summary,
+			"next_follow_up_on": next_follow_up_on or None,
+		}
+	)
+	follow_up.insert()
+	return follow_up.name

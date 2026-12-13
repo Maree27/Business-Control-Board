@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 0,
  "autoname": "FUP-.YYYY.-.#####",
- "creation": "2026-12-12 03:00:00.000000",
+ "creation": "2026-12-13 03:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -95,12 +95,11 @@
    "reqd": 1
   },
   {
-   "description": "Required unless the outcome is Lost or Verbal Approval, so no opportunity is left without a next step.",
+   "description": "Leave empty to plan it automatically from the board's follow-up interval.",
    "fieldname": "next_follow_up_on",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Next Follow Up On",
-   "mandatory_depends_on": "eval:!in_list(['Lost', 'Verbal Approval'], doc.outcome)"
+   "label": "Next Follow Up On"
   },
   {
    "fieldname": "cb_2",
@@ -114,7 +113,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-12 03:00:00.000000",
+ "modified": "2026-12-13 03:00:00.000000",
  "modified_by": "Administrator",
  "module": "Business Control Center",
  "name": "Sales Follow Up",

@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, format_date, format_datetime, getdate, now_datetime
 
-from business_control_center.engine import notifications, sla
+from business_control_center.engine import activity, notifications, sla
 
 SLA_FIELDS = (
 	"stage_due_on",
@@ -42,6 +42,10 @@ def process_tracker(name, settings=None, now=None):
 	values = sla.evaluate(tracker, board, now)
 	updates = {k: values[k] for k in SLA_FIELDS if k in values}
 
+	planned_before = tracker.next_follow_up_on
+	activity.ensure_follow_up_planned(tracker, board)
+	if tracker.next_follow_up_on != planned_before:
+		updates["next_follow_up_on"] = tracker.next_follow_up_on
 	updates.update(_check_follow_up(tracker))
 	if tracker.status == "Open" and cint(settings.enable_alerts):
 		updates.update(_alerts(tracker, board, settings, now, was_stalled))

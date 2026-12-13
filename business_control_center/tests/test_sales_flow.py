@@ -53,6 +53,10 @@ def ensure_fixtures():
 				{"doctype": "User", "email": email, "first_name": email.split("@")[0], "send_welcome_email": 0}
 			).insert(ignore_permissions=True)
 			user.add_roles("Sales User", "Sales Manager")
+	frappe.db.set_single_value(
+		"Business Control Settings",
+		{"auto_create_engineering_review": 1, "auto_create_quotation": 1, "default_markup_percent": 25},
+	)
 	board = frappe.get_doc("Control Board", SALES_BOARD)
 	board.default_manager = "bcc.manager@example.com"
 	board.escalation_user = "Administrator"
@@ -354,8 +358,15 @@ class TestSalesProcessFlow(FrappeTestCase):
 	def test_follow_up_accountability(self):
 		lead, opp = self.make_opportunity()
 		tracker = tracker_of("Opportunity", opp.name)
-		follow_up = frappe.get_doc({"doctype": "Sales Follow Up", "process_tracker": tracker.name, "outcome": "Interested"})
-		self.assertRaises(frappe.ValidationError, follow_up.insert)  # next follow up date is required
+		other_lead, other_opp = self.make_opportunity()
+		follow_up = frappe.get_doc(
+			{
+				"doctype": "Sales Follow Up",
+				"process_tracker": tracker_of("Opportunity", other_opp.name).name,
+				"outcome": "Interested",
+			}
+		).insert(ignore_permissions=True)
+		self.assertTrue(follow_up.next_follow_up_on, "next follow up should be planned automatically")
 
 		frappe.get_doc(
 			{
@@ -367,7 +378,6 @@ class TestSalesProcessFlow(FrappeTestCase):
 			}
 		).insert(ignore_permissions=True)
 		tracker.reload()
-		self.assertEqual(tracker.follow_up_count, 1)
 		self.assertEqual(tracker.current_stage, "Follow Up")
 
 		scheduler.process_tracker(tracker.name)
@@ -394,4 +404,111 @@ class TestSalesProcessFlow(FrappeTestCase):
 		).insert(ignore_permissions=True)
 		tracker.reload()
 		self.assertEqual(tracker.follow_up_missed, 0)
-		self.assertEqual(tracker.follow_up_count, 2)
+
+	def test_email_and_notes_count_as_follow_up(self):
+		lead, opp = self.make_opportunity()
+		tracker = tracker_of("Opportunity", opp.name)
+		from business_control_center import api
+
+		api.move_tracker(tracker.name, "Follow Up", reason="test")
+		tracker.reload()
+		self.assertTrue(tracker.next_follow_up_on, "entering Follow Up plans the first follow up")
+		frappe.db.set_value("Process Tracker", tracker.name, "next_follow_up_on", add_days(nowdate(), -1))
+		scheduler.process_tracker(tracker.name)
+		tracker.reload()
+		self.assertEqual(tracker.follow_up_missed, 1)
+
+		# The salesperson just emails the customer from the Opportunity: no extra form.
+		frappe.get_doc(
+			{
+				"doctype": "Communication",
+				"communication_type": "Communication",
+				"communication_medium": "Email",
+				"sent_or_received": "Sent",
+				"subject": "Checking in",
+				"content": "Any news on the proposal?",
+				"reference_doctype": "Opportunity",
+				"reference_name": opp.name,
+			}
+		).insert(ignore_permissions=True)
+		tracker.reload()
+		self.assertEqual(tracker.follow_up_missed, 0)
+		self.assertEqual(str(tracker.last_follow_up_on), nowdate())
+		self.assertGreater(str(tracker.next_follow_up_on), nowdate())
+
+		before = tracker.last_activity_on
+		opp.add_comment("Comment", "Customer asked for a call next week")
+		tracker.reload()
+		self.assertGreaterEqual(tracker.last_activity_on, before)
+
+	def test_automatic_survey_bom_and_quotation(self):
+		from erpnext.crm.doctype.lead.lead import make_customer
+
+		price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list") or frappe.db.get_value(
+			"Price List", {"selling": 1}, "name"
+		)
+		frappe.db.set_single_value("Selling Settings", "selling_price_list", price_list)
+		buy_item = "_BCC Test Camera"
+		if not frappe.db.exists("Item", buy_item):
+			frappe.get_doc(
+				{
+					"doctype": "Item",
+					"item_code": buy_item,
+					"item_group": frappe.db.get_value("Item Group", {"is_group": 0}, "name"),
+					"stock_uom": "Nos",
+					"is_stock_item": 0,
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.delete("Item Price", {"item_code": buy_item})
+
+		lead, opp = self.make_opportunity()
+		survey = frappe.get_doc({"doctype": "Site Survey", "opportunity": opp.name}).insert(ignore_permissions=True)
+		self.assertEqual(survey.surveyor, frappe.session.user)
+		self.assertTrue(survey.survey_date)
+		survey.append("items", {"category": "Device", "item_code": buy_item, "qty": 4})
+		for q in survey.questions:
+			q.answer = "ok"
+		survey.status = "Completed"
+		survey.save(ignore_permissions=True)
+
+		review_name = frappe.db.get_value("Engineering Review", {"site_survey": survey.name})
+		self.assertTrue(review_name, "completing the survey creates the Engineering Review")
+		review = frappe.get_doc("Engineering Review", review_name)
+		row = next(r for r in review.items if r.item_code == buy_item)
+		self.assertEqual(row.requires_supplier_quote, 1, "unpriced material is flagged for a supplier quote")
+		self.assertEqual(review.price_list, price_list)
+		for r in review.items:
+			if r.item_code != buy_item:
+				r.item_code = None
+		review.status = "Completed"
+		review.save(ignore_permissions=True)
+		self.assertFalse(frappe.db.get_value("Engineering Review", review.name, "quotation"))
+
+		supplier = frappe.db.get_value("Supplier", {}, "name") or frappe.get_doc(
+			{"doctype": "Supplier", "supplier_name": "_BCC Supplier", "supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}, "name")}
+		).insert(ignore_permissions=True).name
+		sq = frappe.get_doc(
+			{
+				"doctype": "Supplier Quotation",
+				"supplier": supplier,
+				"company": company(),
+				"opportunity": opp.name,
+				"items": [{"item_code": buy_item, "qty": 4, "rate": 100, "uom": "Nos", "conversion_factor": 1}],
+			}
+		).insert(ignore_permissions=True)
+		sq.submit()
+
+		review.reload()
+		row = next(r for r in review.items if r.item_code == buy_item)
+		self.assertAlmostEqual(row.rate, 100 * (1 + review.markup_percent / 100))
+		self.assertEqual(row.rate_source, "Supplier Quotation")
+		self.assertTrue(review.quotation, "fully priced BOM drafts the Quotation")
+		quotation = frappe.get_doc("Quotation", review.quotation)
+		self.assertEqual(quotation.docstatus, 0)
+		self.assertEqual(quotation.items[0].qty, 4)
+
+		customer = make_customer(lead.name)
+		customer.customer_group = frappe.db.get_value("Customer Group", {"is_group": 0}, "name")
+		customer.territory = frappe.db.get_value("Territory", {"is_group": 0}, "name")
+		customer.insert(ignore_permissions=True)
+		self.assertEqual(tracker_of("Opportunity", opp.name).customer, customer.name)

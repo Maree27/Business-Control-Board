@@ -31,7 +31,8 @@ boards are added later by configuration plus small resolvers, not a rewrite.
 | Workspace with number cards and charts | **Business Control Center** workspace |
 | Technician **Site Survey** with **Survey Templates** (checklist + devices, equipment, cable) | mobile browser |
 | **Engineering Review** as the bill of materials: priced from the Price List, one click to Quotation or supplier RFQ | app |
-| **Sales Follow Up** with a mandatory next date, missed follow up detection and alerts | app, scheduler |
+| Follow ups detected from emails, calls and comments; next date planned automatically; missed follow up alerts; one-click "Log follow up" | automatic, board |
+| Survey auto-filled from the Opportunity; Engineering Review and draft Quotation created automatically; supplier prices + markup copied in | automatic |
 | **Sales Team Scorecard**: per salesperson follow ups, emails, missed follow ups, on-time %, won / lost, discipline score | report |
 
 No ERPNext or Frappe core file is modified. The app only adds doctypes, one

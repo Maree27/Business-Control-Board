@@ -13,8 +13,42 @@ from business_control_center.business_control_center.doctype.survey_template.sur
 
 class SiteSurvey(Document):
 	def before_insert(self):
+		self.fill_from_opportunity()
+		self.survey_date = self.survey_date or frappe.utils.nowdate()
+		self.surveyor = self.surveyor or frappe.session.user
+		if not self.survey_template:
+			self.survey_template = guess_template(self.opportunity)
 		if self.survey_template and not self.questions and not self.items:
 			self.apply_template()
+
+	def fill_from_opportunity(self):
+		"""Address, contact and phone come from the Opportunity, nobody retypes them."""
+		if not self.opportunity:
+			return
+		opp = frappe.db.get_value(
+			"Opportunity",
+			self.opportunity,
+			["customer_name", "customer_address", "contact_person", "contact_mobile", "phone"],
+			as_dict=True,
+		) or {}
+		self.party_name = self.party_name or opp.get("customer_name")
+		self.site_address = self.site_address or opp.get("customer_address")
+		self.site_contact = self.site_contact or opp.get("contact_person")
+		self.contact_phone = self.contact_phone or opp.get("contact_mobile") or opp.get("phone")
+
+	def on_update(self):
+		previous = self.get_doc_before_save()
+		just_completed = self.status == "Completed" and (previous is None or previous.status != "Completed")
+		if just_completed and frappe.db.get_single_value("Business Control Settings", "auto_create_engineering_review"):
+			if not frappe.db.exists("Engineering Review", {"site_survey": self.name}):
+				review = make_engineering_review(self.name)
+				review.insert(ignore_permissions=True)
+				frappe.msgprint(
+					_("Engineering Review {0} was created with the survey items.").format(
+						frappe.utils.get_link_to_form("Engineering Review", review.name)
+					),
+					alert=True,
+				)
 
 	def validate(self):
 		if self.site_address and not self.address_display:
@@ -39,6 +73,23 @@ class SiteSurvey(Document):
 			self.append("questions", q)
 		for item in rows["items"]:
 			self.append("items", item)
+
+
+def guess_template(opportunity):
+	"""Pick the Survey Template whose solution type matches the Opportunity type or item groups."""
+	templates = frappe.get_all("Survey Template", filters={"enabled": 1}, fields=["name", "solution_type"])
+	if len(templates) == 1:
+		return templates[0].name
+	if not opportunity or not templates:
+		return None
+	opp = frappe.get_doc("Opportunity", opportunity)
+	words = " ".join(
+		filter(None, [opp.get("opportunity_type")] + [i.get("item_group") or "" for i in opp.get("items") or []])
+	).lower()
+	for t in templates:
+		if t.solution_type and t.solution_type.lower() in words:
+			return t.name
+	return None
 
 
 @frappe.whitelist()

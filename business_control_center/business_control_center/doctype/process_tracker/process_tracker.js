@@ -46,9 +46,14 @@ frappe.ui.form.on("Process Tracker", {
 			{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 },
 			(v) => bcc_tracker_call(frm, "close_tracker", { status: "Lost", reason: v.reason }), __("Mark Lost")
 		), __("Actions"));
-		frm.add_custom_button(__("Log Follow Up"), () => frappe.new_doc("Sales Follow Up", {
-			process_tracker: frm.doc.name, quotation: frm.doc.quotation, opportunity: frm.doc.opportunity, party_name: frm.doc.party_name,
-		}), __("Create"));
+		frm.add_custom_button(__("Log Follow Up"), () => frappe.prompt(
+			[
+				{ fieldname: "outcome", fieldtype: "Select", label: __("Outcome"), reqd: 1, default: "Interested",
+				  options: ["No Response", "Interested", "Needs Revision", "Negotiation", "Verbal Approval", "On Hold", "Lost"] },
+				{ fieldname: "summary", fieldtype: "Small Text", label: __("Note (optional)") },
+			],
+			(v) => bcc_tracker_call(frm, "log_follow_up", v), __("Log Follow Up")
+		));
 	},
 });
 

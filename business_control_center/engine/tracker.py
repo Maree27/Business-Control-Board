@@ -7,7 +7,7 @@ from frappe import _
 from frappe.utils import cint, get_datetime, now_datetime
 
 from business_control_center.engine import business_days as bd
-from business_control_center.engine import notifications, sla
+from business_control_center.engine import activity, notifications, sla
 
 OPEN_STATUSES = ("Open", "On Hold")
 
@@ -37,6 +37,7 @@ PARTY_FIELDS = {
 		"currency": "currency",
 	},
 	"Project": {"project": "name", "company": "company", "customer": "customer"},
+	"Customer": {"customer": "name", "party_name": "customer_name"},
 }
 
 
@@ -71,7 +72,8 @@ def sync_party_fields(tracker, doc):
 	mapping = PARTY_FIELDS.get(doc.doctype, {})
 	for target, source in mapping.items():
 		value = doc.get(source) if source != "name" else doc.name
-		if value and (target in ("quotation", "sales_order", "expected_value", "currency") or not tracker.get(target)):
+		overwrite = target in ("quotation", "sales_order", "expected_value", "currency", "customer")
+		if value and (overwrite or not tracker.get(target)):
 			tracker.set(target, value)
 	if doc.doctype in ("Opportunity", "Quotation"):
 		party_type = doc.get("opportunity_from") or doc.get("quotation_to")
@@ -237,6 +239,7 @@ def _enter_stage(tracker, board, stage, triggered_by=None, responsible=None):
 	tracker.is_stalled = 0
 	tracker.responsible = responsible or _pick_responsible(board, stage, tracker.responsible) or tracker.responsible
 	tracker.manager = notifications.get_manager(board, tracker.responsible) or tracker.manager
+	activity.ensure_follow_up_planned(tracker, board)
 	due = sla.compute_due(board.name, stage, now, tracker.next_follow_up_on)
 	tracker.stage_due_on = due
 	tracker.append(

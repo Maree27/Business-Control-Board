@@ -32,6 +32,9 @@ doc_events = {
 		"on_cancel": _handler,
 		"on_change": _handler,
 	},
+	"Supplier Quotation": {
+		"on_submit": "business_control_center.business_control_center.doctype.engineering_review.engineering_review.apply_supplier_prices",
+	},
 	"Holiday List": {
 		"on_update": "business_control_center.engine.sla.clear_holiday_cache",
 	},

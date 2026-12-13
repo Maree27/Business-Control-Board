@@ -310,9 +310,7 @@ class BCCProcessBoard {
 			add(__("Create {0}", [__(col.quick_create_doctype)]), () => this.quick_create(card, col.quick_create_doctype));
 		}
 		if (["Follow Up", "Negotiation", "Proposal Submission"].includes(col.stage)) {
-			add(__("Log follow up"), () => frappe.new_doc("Sales Follow Up", {
-				process_tracker: card.name, quotation: card.quotation, opportunity: card.opportunity, party_name: card.party_name,
-			}));
+			add(__("Log follow up"), () => this.quick_follow_up(card));
 		}
 		if (col.stage === "Proposal Submission") {
 			add(__("Mark proposal as sent"), () => this.move(card, "Follow Up", __("Proposal sent outside ERPNext")));
@@ -335,6 +333,27 @@ class BCCProcessBoard {
 			(v) => this.call("close_tracker", { name: card.name, status: "Lost", reason: v.reason }),
 			__("Mark as lost"), __("Mark lost")
 		));
+	}
+
+	quick_follow_up(card) {
+		const d = new frappe.ui.Dialog({
+			title: __("Follow up: {0}", [card.title]),
+			fields: [
+				{ fieldname: "outcome", fieldtype: "Select", label: __("Outcome"), reqd: 1, default: "Interested",
+				  options: ["No Response", "Interested", "Needs Revision", "Negotiation", "Verbal Approval", "On Hold", "Lost"] },
+				{ fieldname: "follow_up_type", fieldtype: "Select", label: __("By"), default: "Call",
+				  options: ["Call", "Email", "Meeting", "Site Visit", "WhatsApp", "Other"] },
+				{ fieldname: "summary", fieldtype: "Small Text", label: __("Note (optional)") },
+				{ fieldname: "next_follow_up_on", fieldtype: "Date", label: __("Next follow up (optional)"),
+				  description: __("Leave empty to plan it automatically") },
+			],
+			primary_action_label: __("Save"),
+			primary_action: (v) => {
+				d.hide();
+				this.call("log_follow_up", Object.assign({ name: card.name }, v));
+			},
+		});
+		d.show();
 	}
 
 	quick_create(card, doctype) {
